@@ -7,6 +7,7 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { WizardStepper } from "@/components/features/wizard/wizard-stepper"
 import { WizardActions } from "@/components/features/wizard/wizard-actions"
+import { useWizardStore } from "@/stores/wizard-store"
 
 function isValidHexColor(value: string): boolean {
   return /^#[0-9A-Fa-f]{3,8}$/.test(value)
@@ -17,11 +18,38 @@ function safeColor(value: string, fallback: string): string {
 }
 
 export default function BrandingPage() {
-  const [logoUploaded, setLogoUploaded] = useState(false)
-  const [primaryColor, setPrimaryColor] = useState("#6366F1")
-  const [secondaryColor, setSecondaryColor] = useState("#8B5CF6")
-  const [slogan, setSlogan] = useState("")
-  const [promo, setPromo] = useState("")
+  const store = useWizardStore()
+
+  const [logoUploaded, setLogoUploaded] = useState(store.logoUploaded)
+  const [primaryColor, setPrimaryColor] = useState(store.primaryColor)
+  const [secondaryColor, setSecondaryColor] = useState(store.secondaryColor)
+  const [slogan, setSlogan] = useState(store.slogan)
+  const [promo, setPromo] = useState(store.promoText)
+
+  function updateLogoUploaded(value: boolean) {
+    setLogoUploaded(value)
+    store.setBranding({ logoUploaded: value })
+  }
+
+  function updatePrimaryColor(value: string) {
+    setPrimaryColor(value)
+    store.setBranding({ primaryColor: value })
+  }
+
+  function updateSecondaryColor(value: string) {
+    setSecondaryColor(value)
+    store.setBranding({ secondaryColor: value })
+  }
+
+  function updateSlogan(value: string) {
+    setSlogan(value)
+    store.setBranding({ slogan: value })
+  }
+
+  function updatePromo(value: string) {
+    setPromo(value)
+    store.setBranding({ promoText: value })
+  }
 
   const safePrimary = safeColor(primaryColor, "#6366F1")
   const safeSecondary = safeColor(secondaryColor, "#8B5CF6")
@@ -46,7 +74,7 @@ export default function BrandingPage() {
             </Label>
             {!logoUploaded ? (
               <div
-                onClick={() => setLogoUploaded(true)}
+                onClick={() => updateLogoUploaded(true)}
                 className="mt-2 flex cursor-pointer items-center gap-4 rounded-lg border border-dashed border-zinc-700 px-4 py-3 transition-colors hover:border-zinc-500"
               >
                 <div className="flex h-16 w-16 items-center justify-center rounded-lg border border-dashed border-zinc-600">
@@ -65,7 +93,7 @@ export default function BrandingPage() {
                   <ImageIcon className="h-6 w-6 text-white/70" />
                 </div>
                 <button
-                  onClick={() => setLogoUploaded(false)}
+                  onClick={() => updateLogoUploaded(false)}
                   className="text-xs text-red-400 hover:text-red-300"
                 >
                   <X className="mr-0.5 inline h-3 w-3" /> 移除
@@ -92,7 +120,7 @@ export default function BrandingPage() {
                 />
                 <Input
                   value={primaryColor}
-                  onChange={(e) => setPrimaryColor(e.target.value)}
+                  onChange={(e) => updatePrimaryColor(e.target.value)}
                   className="h-8 w-24 text-xs"
                 />
               </div>
@@ -104,7 +132,7 @@ export default function BrandingPage() {
                 />
                 <Input
                   value={secondaryColor}
-                  onChange={(e) => setSecondaryColor(e.target.value)}
+                  onChange={(e) => updateSecondaryColor(e.target.value)}
                   className="h-8 w-24 text-xs"
                 />
               </div>
@@ -128,7 +156,7 @@ export default function BrandingPage() {
               className="mt-2"
               placeholder='例如："美，由内而生"'
               value={slogan}
-              onChange={(e) => setSlogan(e.target.value)}
+              onChange={(e) => updateSlogan(e.target.value)}
               maxLength={50}
             />
             <p className="mt-1 text-right text-xs text-zinc-500">
@@ -146,7 +174,7 @@ export default function BrandingPage() {
               className="mt-2"
               placeholder='例如："限时 8 折" 或 "天猫搜索 XX"'
               value={promo}
-              onChange={(e) => setPromo(e.target.value)}
+              onChange={(e) => updatePromo(e.target.value)}
             />
             <p className="mt-1 text-xs text-zinc-500">
               将出现在片尾行动号召画面中

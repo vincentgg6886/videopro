@@ -1,3 +1,5 @@
+"use client"
+
 import {
   ImageIcon,
   User,
@@ -11,8 +13,47 @@ import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { WizardStepper } from "@/components/features/wizard/wizard-stepper"
 import Link from "next/link"
+import { useWizardStore } from "@/stores/wizard-store"
+
+const SCENE_LABELS: Record<string, string> = {
+  elevator: "电梯广告",
+  social: "信息流广告",
+  preroll: "贴片广告",
+}
+
+const STYLE_LABELS: Record<string, string> = {
+  premium: "高端品质",
+  warm: "温暖亲和",
+  impact: "强视觉冲击",
+  tech: "科技现代",
+}
+
+const CHARACTER_LABELS: Record<string, string> = {
+  "1": "年轻职场女性，25-30 岁，自信自然",
+  "2": "优雅成熟女性，35-40 岁，精致温暖",
+  "3": "清新大学生，20-24 岁，活力青春",
+  "4": "美妆博主，28-32 岁，时尚表现力强",
+}
 
 export default function ConfirmPage() {
+  const {
+    productCategory,
+    productName,
+    sellingPoints,
+    targetAudience,
+    adScene,
+    duration,
+    aspectRatio,
+    style,
+    characterMode,
+    selectedCharId,
+    characterDesc,
+    logoUploaded,
+    primaryColor,
+    secondaryColor,
+    slogan,
+    promoText,
+  } = useWizardStore()
   return (
     <div className="mx-auto max-w-3xl">
       <WizardStepper currentStep="confirm" />
@@ -42,29 +83,30 @@ export default function ConfirmPage() {
               <Film className="h-6 w-6 text-white/30" />
             </div>
             <div>
-              <p className="font-semibold">XX Brightening Serum</p>
+              <p className="font-semibold">{productName || "未设置"}</p>
               <Badge
                 variant="secondary"
                 className="mt-1 bg-zinc-800 text-xs text-zinc-300"
               >
-                Skincare / Serum
+                {productCategory || "未设置"}
               </Badge>
               <div className="mt-1.5 flex gap-1.5">
-                <Badge
-                  variant="secondary"
-                  className="bg-zinc-800 text-xs text-zinc-400"
-                >
-                  Niacinamide + Vitamin C
-                </Badge>
-                <Badge
-                  variant="secondary"
-                  className="bg-zinc-800 text-xs text-zinc-400"
-                >
-                  28-Day Brightening
-                </Badge>
+                {sellingPoints.length > 0 ? (
+                  sellingPoints.map((point) => (
+                    <Badge
+                      key={point}
+                      variant="secondary"
+                      className="bg-zinc-800 text-xs text-zinc-400"
+                    >
+                      {point}
+                    </Badge>
+                  ))
+                ) : (
+                  <span className="text-xs text-zinc-500 italic">未设置</span>
+                )}
               </div>
               <p className="mt-1 text-xs text-muted-foreground">
-                Target: Women 25-35
+                Target: {targetAudience || "未设置"}
               </p>
             </div>
           </CardContent>
@@ -87,19 +129,19 @@ export default function ConfirmPage() {
           <CardContent className="grid grid-cols-4 gap-4 pt-0">
             <div>
               <p className="text-xs text-muted-foreground">场景</p>
-              <p className="mt-0.5 text-sm font-medium">电梯广告</p>
+              <p className="mt-0.5 text-sm font-medium">{SCENE_LABELS[adScene] || adScene}</p>
             </div>
             <div>
               <p className="text-xs text-muted-foreground">时长</p>
-              <p className="mt-0.5 text-sm font-medium">15 秒</p>
+              <p className="mt-0.5 text-sm font-medium">{duration} 秒</p>
             </div>
             <div>
               <p className="text-xs text-muted-foreground">画面比例</p>
-              <p className="mt-0.5 text-sm font-medium">9:16 竖屏</p>
+              <p className="mt-0.5 text-sm font-medium">{aspectRatio} {aspectRatio === "9:16" ? "竖屏" : "横屏"}</p>
             </div>
             <div>
               <p className="text-xs text-muted-foreground">风格</p>
-              <p className="mt-0.5 text-sm font-medium">高端品质</p>
+              <p className="mt-0.5 text-sm font-medium">{STYLE_LABELS[style] || style}</p>
             </div>
           </CardContent>
         </Card>
@@ -123,7 +165,9 @@ export default function ConfirmPage() {
               <User className="h-5 w-5 text-white/30" />
             </div>
             <p className="text-sm">
-              年轻职场女性，25-30 岁，自信自然
+              {characterMode === "ai"
+                ? (selectedCharId ? CHARACTER_LABELS[selectedCharId] || "AI 推荐角色" : "未选择")
+                : (characterDesc || "自定义角色")}
             </p>
           </CardContent>
         </Card>
@@ -145,25 +189,25 @@ export default function ConfirmPage() {
           <CardContent className="grid grid-cols-4 gap-4 pt-0">
             <div>
               <p className="text-xs text-muted-foreground">Logo</p>
-              <p className="mt-0.5 text-sm font-medium">已上传</p>
+              <p className="mt-0.5 text-sm font-medium">{logoUploaded ? "已上传" : "未上传"}</p>
             </div>
             <div>
               <p className="text-xs text-muted-foreground">颜色</p>
               <div className="mt-1 flex gap-1">
-                <div className="h-5 w-5 rounded-full bg-indigo-500" />
-                <div className="h-5 w-5 rounded-full bg-violet-500" />
+                <div className="h-5 w-5 rounded-full" style={{ backgroundColor: primaryColor }} />
+                <div className="h-5 w-5 rounded-full" style={{ backgroundColor: secondaryColor }} />
               </div>
             </div>
             <div>
               <p className="text-xs text-muted-foreground">标语</p>
               <p className="mt-0.5 text-sm text-zinc-500 italic">
-                未提供
+                {slogan || "未提供"}
               </p>
             </div>
             <div>
               <p className="text-xs text-muted-foreground">促销</p>
               <p className="mt-0.5 text-sm text-zinc-500 italic">
-                未提供
+                {promoText || "未提供"}
               </p>
             </div>
           </CardContent>
@@ -182,7 +226,7 @@ export default function ConfirmPage() {
               将消耗 1 个额度（剩余 38 个）
             </p>
             <p className="mt-0.5 text-sm text-muted-foreground">
-              AI 将生成一条完整的 15 秒 TVC 广告，包含 5 个镜头、一致性人物、配音和背景音乐。
+              AI 将生成一条完整的 {duration} 秒 TVC 广告，包含 5 个镜头、一致性人物、配音和背景音乐。
             </p>
           </div>
         </div>

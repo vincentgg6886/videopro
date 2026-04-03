@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button"
 import { WizardStepper } from "@/components/features/wizard/wizard-stepper"
 import { WizardActions } from "@/components/features/wizard/wizard-actions"
 import { cn } from "@/lib/utils"
+import { useWizardStore } from "@/stores/wizard-store"
 
 const AI_CHARACTERS = [
   {
@@ -50,13 +51,25 @@ const QUICK_TAGS = {
 const PREVIEW_SLOTS = ["正面", "3/4 侧面", "全身正面", "全身侧面"]
 
 export default function CharacterPage() {
-  const [mode, setMode] = useState<"ai" | "custom">("ai")
-  const [selectedChar, setSelectedChar] = useState<string | null>("1")
+  const store = useWizardStore()
+
+  const [mode, setMode] = useState<"ai" | "custom">(store.characterMode)
+  const [selectedChar, setSelectedChar] = useState<string | null>(store.selectedCharId)
   const [selectedTags, setSelectedTags] = useState<Record<string, string>>({
     gender: "女性",
     age: "20s",
   })
   const [generating, setGenerating] = useState(false)
+
+  function updateMode(value: "ai" | "custom") {
+    setMode(value)
+    store.setCharacter({ characterMode: value })
+  }
+
+  function updateSelectedChar(id: string) {
+    setSelectedChar(id)
+    store.setCharacter({ selectedCharId: id })
+  }
 
   function toggleTag(category: string, value: string) {
     setSelectedTags((prev) => ({
@@ -82,7 +95,7 @@ export default function CharacterPage() {
       {/* Mode toggle */}
       <div className="mt-6 flex rounded-lg bg-zinc-800 p-1">
         <button
-          onClick={() => setMode("ai")}
+          onClick={() => updateMode("ai")}
           className={cn(
             "flex-1 rounded-md px-4 py-2 text-sm font-medium transition-colors",
             mode === "ai"
@@ -93,7 +106,7 @@ export default function CharacterPage() {
           AI 推荐
         </button>
         <button
-          onClick={() => setMode("custom")}
+          onClick={() => updateMode("custom")}
           className={cn(
             "flex-1 rounded-md px-4 py-2 text-sm font-medium transition-colors",
             mode === "custom"
@@ -115,7 +128,7 @@ export default function CharacterPage() {
             {AI_CHARACTERS.map((char) => (
               <Card
                 key={char.id}
-                onClick={() => setSelectedChar(char.id)}
+                onClick={() => updateSelectedChar(char.id)}
                 className={cn(
                   "cursor-pointer overflow-hidden transition-colors",
                   selectedChar === char.id

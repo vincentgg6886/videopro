@@ -16,6 +16,7 @@ import { Button } from "@/components/ui/button"
 import { WizardStepper } from "@/components/features/wizard/wizard-stepper"
 import { WizardActions } from "@/components/features/wizard/wizard-actions"
 import { cn } from "@/lib/utils"
+import { useWizardStore } from "@/stores/wizard-store"
 
 interface UploadedImage {
   id: string
@@ -37,7 +38,8 @@ const MOCK_ANALYSIS = {
 export default function ProductUploadPage() {
   const [images, setImages] = useState<UploadedImage[]>([])
   const [analyzing, setAnalyzing] = useState(false)
-  const [analyzed, setAnalyzed] = useState(false)
+
+  const { analyzed, productCategory, productName, sellingPoints, targetAudience, setProduct } = useWizardStore()
 
   function handleUpload() {
     const newImage: UploadedImage = {
@@ -53,7 +55,13 @@ export default function ProductUploadPage() {
       setAnalyzing(true)
       setTimeout(() => {
         setAnalyzing(false)
-        setAnalyzed(true)
+        setProduct({
+          productCategory: MOCK_ANALYSIS.category,
+          productName: MOCK_ANALYSIS.productName,
+          sellingPoints: MOCK_ANALYSIS.sellingPoints,
+          targetAudience: MOCK_ANALYSIS.targetAudience,
+          analyzed: true,
+        })
       }, 2000)
     }
   }
@@ -62,7 +70,7 @@ export default function ProductUploadPage() {
     const remaining = images.filter((img) => img.id !== id)
     setImages(remaining)
     if (remaining.length === 0) {
-      setAnalyzed(false)
+      setProduct({ analyzed: false })
     }
   }
 
@@ -174,7 +182,7 @@ export default function ProductUploadPage() {
                     产品类别
                   </p>
                   <p className="mt-0.5 text-sm font-medium">
-                    {MOCK_ANALYSIS.category}
+                    {productCategory}
                   </p>
                 </div>
                 <Pencil className="h-3.5 w-3.5 text-zinc-500" />
@@ -185,7 +193,7 @@ export default function ProductUploadPage() {
                 <div>
                   <p className="text-xs text-muted-foreground">产品名称</p>
                   <Input
-                    defaultValue={MOCK_ANALYSIS.productName}
+                    defaultValue={productName}
                     className="mt-0.5 h-7 border-none bg-transparent p-0 text-sm font-medium shadow-none focus-visible:ring-0"
                   />
                 </div>
@@ -198,7 +206,7 @@ export default function ProductUploadPage() {
                   核心卖点
                 </p>
                 <div className="mt-2 flex flex-wrap gap-2">
-                  {MOCK_ANALYSIS.sellingPoints.map((point) => (
+                  {sellingPoints.map((point) => (
                     <Badge
                       key={point}
                       variant="secondary"
@@ -224,7 +232,7 @@ export default function ProductUploadPage() {
                     目标受众
                   </p>
                   <p className="mt-0.5 text-sm font-medium">
-                    {MOCK_ANALYSIS.targetAudience}
+                    {targetAudience}
                   </p>
                 </div>
                 <Pencil className="h-3.5 w-3.5 text-zinc-500" />

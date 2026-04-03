@@ -21,7 +21,12 @@ const NAV_ITEMS = [
   { href: "/settings", label: "设置", icon: Settings },
 ]
 
-export function SidebarNav() {
+interface SidebarNavProps {
+  userName?: string
+  userEmail?: string
+}
+
+export function SidebarNav({ userName = "用户", userEmail = "" }: SidebarNavProps) {
   const pathname = usePathname()
 
   return (
@@ -71,13 +76,13 @@ export function SidebarNav() {
         <button className="flex w-full items-center gap-3 rounded-lg px-2 py-1.5 text-sm hover:bg-accent">
           <Avatar className="h-8 w-8">
             <AvatarFallback className="bg-primary/20 text-xs text-primary">
-              VP
+              {userName.slice(0, 2).toUpperCase()}
             </AvatarFallback>
           </Avatar>
           <div className="flex-1 text-left">
-            <p className="text-sm font-medium leading-none">演示用户</p>
+            <p className="text-sm font-medium leading-none">{userName}</p>
             <p className="mt-0.5 truncate text-xs text-muted-foreground">
-              demo@videopro.ai
+              {userEmail}
             </p>
           </div>
           <ChevronDown className="h-4 w-4 text-muted-foreground" />

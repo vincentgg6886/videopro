@@ -12,6 +12,7 @@ import { Card, CardContent } from "@/components/ui/card"
 import { WizardStepper } from "@/components/features/wizard/wizard-stepper"
 import { WizardActions } from "@/components/features/wizard/wizard-actions"
 import { cn } from "@/lib/utils"
+import { useWizardStore } from "@/stores/wizard-store"
 
 const SCENES = [
   {
@@ -75,10 +76,32 @@ const STYLES = [
 ]
 
 export default function SettingsPage() {
-  const [scene, setScene] = useState("elevator")
-  const [duration, setDuration] = useState("15")
-  const [ratio, setRatio] = useState("9:16")
-  const [style, setStyle] = useState("premium")
+  const store = useWizardStore()
+
+  const [scene, setScene] = useState(store.adScene)
+  const [duration, setDuration] = useState(String(store.duration))
+  const [ratio, setRatio] = useState(store.aspectRatio)
+  const [style, setStyle] = useState(store.style)
+
+  function updateScene(value: string) {
+    setScene(value)
+    store.setSettings({ adScene: value })
+  }
+
+  function updateDuration(value: string) {
+    setDuration(value)
+    store.setSettings({ duration: Number(value) })
+  }
+
+  function updateRatio(value: string) {
+    setRatio(value)
+    store.setSettings({ aspectRatio: value })
+  }
+
+  function updateStyle(value: string) {
+    setStyle(value)
+    store.setSettings({ style: value })
+  }
 
   return (
     <div className="mx-auto max-w-3xl">
@@ -96,7 +119,7 @@ export default function SettingsPage() {
           {SCENES.map((s) => (
             <Card
               key={s.id}
-              onClick={() => s.available && setScene(s.id)}
+              onClick={() => s.available && updateScene(s.id)}
               className={cn(
                 "cursor-pointer transition-colors",
                 scene === s.id && s.available
@@ -129,7 +152,7 @@ export default function SettingsPage() {
             {DURATIONS.map((d) => (
               <Card
                 key={d.value}
-                onClick={() => setDuration(d.value)}
+                onClick={() => updateDuration(d.value)}
                 className={cn(
                   "cursor-pointer transition-colors",
                   duration === d.value ? "border-primary bg-primary/5" : ""
@@ -154,7 +177,7 @@ export default function SettingsPage() {
             {RATIOS.map((r) => (
               <Card
                 key={r.value}
-                onClick={() => setRatio(r.value)}
+                onClick={() => updateRatio(r.value)}
                 className={cn(
                   "cursor-pointer transition-colors",
                   ratio === r.value ? "border-primary bg-primary/5" : ""
@@ -185,7 +208,7 @@ export default function SettingsPage() {
           {STYLES.map((s) => (
             <Card
               key={s.id}
-              onClick={() => setStyle(s.id)}
+              onClick={() => updateStyle(s.id)}
               className={cn(
                 "cursor-pointer overflow-hidden transition-colors",
                 style === s.id ? "border-primary bg-primary/5" : ""
