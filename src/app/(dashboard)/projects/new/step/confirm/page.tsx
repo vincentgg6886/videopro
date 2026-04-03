@@ -1,5 +1,7 @@
 "use client"
 
+import { useState } from "react"
+import { useRouter } from "next/navigation"
 import {
   ImageIcon,
   User,
@@ -7,6 +9,7 @@ import {
   Palette,
   Sparkles,
   Film,
+  Loader2,
 } from "lucide-react"
 import { Card, CardContent, CardHeader } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
@@ -36,6 +39,10 @@ const CHARACTER_LABELS: Record<string, string> = {
 }
 
 export default function ConfirmPage() {
+  const router = useRouter()
+  const [generating, setGenerating] = useState(false)
+  const [error, setError] = useState("")
+
   const {
     productCategory,
     productName,
@@ -232,6 +239,12 @@ export default function ConfirmPage() {
         </div>
       </div>
 
+      {error && (
+        <div className="mt-4 rounded-lg bg-red-500/10 px-4 py-2 text-sm text-red-400">
+          {error}
+        </div>
+      )}
+
       {/* Action bar */}
       <div className="sticky bottom-0 mt-8 flex items-center justify-between border-t border-border bg-background py-4">
         <Button variant="ghost" asChild>
@@ -239,10 +252,52 @@ export default function ConfirmPage() {
         </Button>
         <Button
           size="lg"
+          disabled={generating}
+          onClick={async () => {
+            setGenerating(true)
+            setError("")
+            try {
+              const res = await fetch("/api/projects/create", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                  productCategory,
+                  productName,
+                  sellingPoints,
+                  targetAudience,
+                  adScene,
+                  duration,
+                  aspectRatio,
+                  style,
+                  characterMode,
+                  selectedCharId,
+                  characterDesc,
+                  logoUploaded,
+                  primaryColor,
+                  secondaryColor,
+                  slogan,
+                  promoText,
+                }),
+              })
+              if (!res.ok) {
+                const data = await res.json()
+                throw new Error(data.error || "创建失败")
+              }
+              const { data } = await res.json()
+              router.push(`/projects/${data.projectId}/generate`)
+            } catch (err) {
+              setError(err instanceof Error ? err.message : "创建失败，请重试")
+              setGenerating(false)
+            }
+          }}
           className="bg-gradient-to-r from-indigo-500 to-violet-500 px-8 text-base hover:from-indigo-600 hover:to-violet-600"
         >
-          <Sparkles className="mr-2 h-4 w-4" />
-          生成视频
+          {generating ? (
+            <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+          ) : (
+            <Sparkles className="mr-2 h-4 w-4" />
+          )}
+          {generating ? "AI 生成中..." : "生成视频"}
         </Button>
       </div>
     </div>

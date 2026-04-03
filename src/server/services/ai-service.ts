@@ -1,0 +1,165 @@
+import { GoogleGenAI } from "@google/genai"
+import {
+  PRODUCT_ANALYSIS_PROMPT,
+  SCRIPT_GENERATION_PROMPT,
+} from "@/server/knowhow/elevator-ad"
+
+const apiKey = process.env.GOOGLE_API_KEY
+if (!apiKey) {
+  throw new Error("GOOGLE_API_KEY environment variable is not set")
+}
+const genai = new GoogleGenAI({ apiKey })
+
+export interface ProductBrief {
+  category: string
+  productName: string
+  sellingPoints: string[]
+  targetAudience: string
+}
+
+export interface ShotData {
+  order: number
+  shotType: string
+  description: string
+  voiceover: string
+  duration: number
+  transition: string
+}
+
+export interface ScriptResult {
+  shots: ShotData[]
+}
+
+function cleanJsonResponse(text: string): string {
+  let cleaned = text.trim()
+  if (cleaned.startsWith("```json")) {
+    cleaned = cleaned.slice(7)
+  } else if (cleaned.startsWith("```")) {
+    cleaned = cleaned.slice(3)
+  }
+  if (cleaned.endsWith("```")) {
+    cleaned = cleaned.slice(0, -3)
+  }
+  return cleaned.trim()
+}
+
+export async function analyzeProduct(
+  imageBase64: string,
+  mimeType: string
+): Promise<ProductBrief> {
+  const response = await genai.models.generateContent({
+    model: "gemini-2.0-flash",
+    contents: [
+      {
+        role: "user",
+        parts: [
+          { text: PRODUCT_ANALYSIS_PROMPT },
+          {
+            inlineData: {
+              mimeType,
+              data: imageBase64,
+            },
+          },
+        ],
+      },
+    ],
+  })
+
+  const text = response.text
+  if (!text) {
+    throw new Error("Gemini returned empty response for product analysis")
+  }
+
+  let parsed: unknown
+  try {
+    parsed = JSON.parse(cleanJsonResponse(text))
+  } catch {
+    throw new Error(
+      `Failed to parse Gemini product analysis response as JSON: ${text.slice(0, 200)}`
+    )
+  }
+
+  if (
+    !parsed ||
+    typeof parsed !== "object" ||
+    !("category" in parsed) ||
+    !("productName" in parsed) ||
+    !("sellingPoints" in parsed) ||
+    !Array.isArray((parsed as ProductBrief).sellingPoints)
+  ) {
+    throw new Error(
+      "Gemini returned invalid product analysis structure"
+    )
+  }
+
+  return parsed as ProductBrief
+}
+
+export async function generateScript(
+  productBrief: ProductBrief,
+  adParams: {
+    adScene: string
+    duration: number
+    aspectRatio: string
+    style: string
+    characterDesc?: string
+    slogan?: string
+    promoText?: string
+  }
+): Promise<ScriptResult> {
+  const userPrompt = `## 产品信息
+- 产品类别：${productBrief.category}
+- 产品名称：${productBrief.productName}
+- 核心卖点：${productBrief.sellingPoints.join("、")}
+- 目标受众：${productBrief.targetAudience}
+
+## 广告参数
+- 广告场景：${adParams.adScene === "elevator" ? "电梯广告" : adParams.adScene}
+- 视频时长：${adParams.duration}秒
+- 画面比例：${adParams.aspectRatio}
+- 风格调性：${adParams.style}
+${adParams.characterDesc ? `- 人物描述：${adParams.characterDesc}` : ""}
+${adParams.slogan ? `- 品牌标语：${adParams.slogan}` : ""}
+${adParams.promoText ? `- 促销信息：${adParams.promoText}` : ""}
+
+请生成分镜头脚本。`
+
+  const response = await genai.models.generateContent({
+    model: "gemini-2.0-flash",
+    contents: [
+      {
+        role: "user",
+        parts: [
+          { text: SCRIPT_GENERATION_PROMPT },
+          { text: userPrompt },
+        ],
+      },
+    ],
+  })
+
+  const text = response.text
+  if (!text) {
+    throw new Error("Gemini returned empty response for script generation")
+  }
+
+  let parsed: unknown
+  try {
+    parsed = JSON.parse(cleanJsonResponse(text))
+  } catch {
+    throw new Error(
+      `Failed to parse Gemini script response as JSON: ${text.slice(0, 200)}`
+    )
+  }
+
+  if (
+    !parsed ||
+    typeof parsed !== "object" ||
+    !("shots" in parsed) ||
+    !Array.isArray((parsed as ScriptResult).shots) ||
+    (parsed as ScriptResult).shots.length === 0
+  ) {
+    throw new Error("Gemini returned invalid script structure")
+  }
+
+  return parsed as ScriptResult
+}

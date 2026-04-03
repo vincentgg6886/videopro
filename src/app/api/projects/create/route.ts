@@ -1,0 +1,153 @@
+import { NextRequest, NextResponse } from "next/server"
+import { auth } from "@/lib/auth"
+import { db } from "@/lib/db"
+import { generateScript } from "@/server/services/ai-service"
+import type { ProductBrief } from "@/server/services/ai-service"
+import { z } from "zod/v4"
+
+const createProjectBodySchema = z.object({
+  productCategory: z.string().optional(),
+  productName: z.string().optional(),
+  sellingPoints: z.array(z.string()).optional().default([]),
+  targetAudience: z.string().optional(),
+  adScene: z.string().default("elevator"),
+  duration: z.number().min(5).max(120).default(15),
+  aspectRatio: z.string().default("9:16"),
+  style: z.string().default("premium"),
+  characterMode: z.string().optional(),
+  selectedCharId: z.string().optional(),
+  characterDesc: z.string().max(500).optional(),
+  logoUploaded: z.boolean().optional().default(false),
+  primaryColor: z.string().optional(),
+  secondaryColor: z.string().optional(),
+  slogan: z.string().max(200).optional(),
+  promoText: z.string().max(500).optional(),
+})
+
+export async function POST(req: NextRequest) {
+  const session = await auth()
+  if (!session?.user?.id) {
+    return NextResponse.json({ error: "未授权" }, { status: 401 })
+  }
+
+  let body: unknown
+  try {
+    body = await req.json()
+  } catch {
+    return NextResponse.json({ error: "无效的请求体" }, { status: 400 })
+  }
+
+  const parsed = createProjectBodySchema.safeParse(body)
+  if (!parsed.success) {
+    return NextResponse.json(
+      { error: "参数验证失败", details: z.prettifyError(parsed.error) },
+      { status: 400 }
+    )
+  }
+
+  const {
+    productCategory,
+    productName,
+    sellingPoints,
+    targetAudience,
+    adScene,
+    duration,
+    aspectRatio,
+    style,
+    characterMode,
+    selectedCharId,
+    characterDesc,
+    logoUploaded,
+    primaryColor,
+    secondaryColor,
+    slogan,
+    promoText,
+  } = parsed.data
+
+  // Generate script with AI first (before creating DB records)
+  const productBrief: ProductBrief = {
+    category: productCategory || "",
+    productName: productName || "",
+    sellingPoints: sellingPoints,
+    targetAudience: targetAudience || "",
+  }
+
+  const characterLabel =
+    characterMode === "custom"
+      ? characterDesc
+      : characterMode === "ai" && selectedCharId
+        ? `AI推荐角色${selectedCharId}`
+        : undefined
+
+  let scriptResult
+  try {
+    scriptResult = await generateScript(productBrief, {
+      adScene,
+      duration,
+      aspectRatio,
+      style,
+      characterDesc: characterLabel,
+      slogan,
+      promoText,
+    })
+  } catch (err) {
+    const message =
+      err instanceof Error ? err.message : "AI 脚本生成失败"
+    return NextResponse.json({ error: message }, { status: 502 })
+  }
+
+  // Create project + script + shots in a single transaction
+  try {
+    const result = await db.$transaction(async (tx) => {
+      const project = await tx.project.create({
+        data: {
+          userId: session.user.id,
+          name: productName || "未命名项目",
+          status: "COMPLETED",
+          adScene,
+          duration,
+          aspectRatio,
+          style,
+          productCategory,
+          productName,
+          sellingPoints: JSON.stringify(sellingPoints),
+          targetAudience,
+          characterMode,
+          characterId: selectedCharId,
+          characterDesc,
+          logoUrl: logoUploaded ? "placeholder" : null,
+          brandColor: primaryColor,
+          brandColor2: secondaryColor,
+          slogan,
+          promoText,
+        },
+      })
+
+      const script = await tx.creativeScript.create({
+        data: {
+          projectId: project.id,
+          shots: {
+            create: scriptResult.shots.map((shot) => ({
+              order: shot.order,
+              shotType: shot.shotType,
+              description: shot.description,
+              voiceover: shot.voiceover,
+              duration: shot.duration,
+              transition: shot.transition,
+            })),
+          },
+        },
+        include: { shots: true },
+      })
+
+      return { projectId: project.id, scriptId: script.id }
+    })
+
+    return NextResponse.json({ data: result }, { status: 201 })
+  } catch {
+    return NextResponse.json(
+      { error: "项目创建失败，请重试" },
+      { status: 500 }
+    )
+  }
+}
