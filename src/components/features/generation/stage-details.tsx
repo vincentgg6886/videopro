@@ -21,7 +21,7 @@ const SHOT_LIST = [
     duration: "3s",
     description:
       "Young woman examining her skin in the mirror, touching her face with concern, natural light, shallow depth of field",
-    voiceover: '"Dull skin holding you back?"',
+    voiceover: '"皮肤暗沉没光泽？"',
   },
   {
     number: 2,
@@ -29,7 +29,7 @@ const SHOT_LIST = [
     duration: "2s",
     description:
       "Serum bottle at 45° angle, liquid drop falling from dropper, soft light reflection, macro shot",
-    voiceover: '"XX Serum, dual brightening power"',
+    voiceover: '"XX 精华，双重焕亮"',
   },
   {
     number: 3,
@@ -38,7 +38,7 @@ const SHOT_LIST = [
     description:
       "Woman at vanity table applying serum, gentle patting motions, expression transitions from focused to satisfied smile",
     voiceover:
-      '"Niacinamide + VC dual formula, 28-day visible brightening"',
+      '"烟酰胺+VC 双效配方，28 天肉眼可见提亮"',
   },
   {
     number: 4,
@@ -46,7 +46,7 @@ const SHOT_LIST = [
     duration: "3s",
     description:
       "Split screen: left side dull skin vs right side radiant glowing skin after use",
-    voiceover: '"One bottle for bare-face confidence"',
+    voiceover: '"一瓶开启素颜自信"',
   },
   {
     number: 5,
@@ -54,7 +54,7 @@ const SHOT_LIST = [
     duration: "2s",
     description:
       "Product centered, logo above, promo text below, brand color background",
-    voiceover: '"Search XX Serum, limited 20% off"',
+    voiceover: '"搜索 XX 精华，限时 8 折"',
   },
 ]
 
@@ -81,9 +81,9 @@ export function StageDetails() {
         >
           <div className="flex items-center gap-2">
             <Check className="h-4 w-4 text-emerald-500" />
-            <span className="text-sm font-semibold">Product Analysis</span>
+            <span className="text-sm font-semibold">产品分析</span>
             <span className="text-xs text-muted-foreground">
-              — Skincare Serum, 4 selling points identified
+              — 护肤精华，已识别 4 个卖点
             </span>
           </div>
           {expandedStages.analysis ? (
@@ -102,7 +102,7 @@ export function StageDetails() {
         >
           <div className="flex items-center gap-2">
             <Check className="h-4 w-4 text-emerald-500" />
-            <span className="text-sm font-semibold">Creative Script</span>
+            <span className="text-sm font-semibold">创意脚本</span>
           </div>
           {expandedStages.script ? (
             <ChevronDown className="h-4 w-4 text-zinc-500" />
@@ -152,9 +152,9 @@ export function StageDetails() {
         >
           <div className="flex items-center gap-2">
             <Loader2 className="h-4 w-4 animate-spin text-primary" />
-            <span className="text-sm font-semibold">Asset Generation</span>
+            <span className="text-sm font-semibold">素材生成</span>
             <Badge className="bg-primary/10 text-xs text-primary">
-              In Progress
+              进行中
             </Badge>
           </div>
           {expandedStages.assets ? (
@@ -168,10 +168,10 @@ export function StageDetails() {
             {/* Character */}
             <div>
               <p className="mb-2 text-xs font-medium text-zinc-400">
-                Character Generation
+                人物生成
               </p>
               <div className="grid grid-cols-4 gap-2">
-                {["Front", "3/4 View", "Full Front", "Full Side"].map(
+                {["正面", "3/4 侧面", "全身正面", "全身侧面"].map(
                   (label, i) => (
                     <div key={label} className="text-center">
                       <div
@@ -198,10 +198,10 @@ export function StageDetails() {
             {/* Product */}
             <div>
               <p className="mb-2 text-xs font-medium text-zinc-400">
-                Product Assets
+                产品素材
               </p>
               <div className="grid grid-cols-3 gap-2">
-                {["Original", "Cutout", "Enhanced"].map((label, i) => (
+                {["原图", "抠图", "增强"].map((label, i) => (
                   <div key={label} className="text-center">
                     <div
                       className={cn(

@@ -4,11 +4,11 @@ import { Check } from "lucide-react"
 import { cn } from "@/lib/utils"
 
 const STEPS = [
-  { key: "product", label: "Product" },
-  { key: "settings", label: "Settings" },
-  { key: "character", label: "Character" },
-  { key: "branding", label: "Branding" },
-  { key: "confirm", label: "Confirm" },
+  { key: "product", label: "产品" },
+  { key: "settings", label: "设置" },
+  { key: "character", label: "人物" },
+  { key: "branding", label: "品牌" },
+  { key: "confirm", label: "确认" },
 ]
 
 export function WizardStepper({ currentStep }: { currentStep: string }) {

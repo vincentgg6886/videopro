@@ -13,47 +13,47 @@ import { cn } from "@/lib/utils"
 const AI_CHARACTERS = [
   {
     id: "1",
-    name: "Young Professional Female",
-    details: "Age: 25-30 · Confident, natural beauty",
-    bestFor: "Skincare targeting young women",
+    name: "年轻职场女性",
+    details: "年龄：25-30 · 自信、自然美",
+    bestFor: "面向年轻女性的护肤品",
     gradient: "from-violet-800/50 to-indigo-900/50",
   },
   {
     id: "2",
-    name: "Elegant Mature Woman",
-    details: "Age: 35-40 · Sophisticated, warm smile",
-    bestFor: "Premium skincare, anti-aging",
+    name: "优雅成熟女性",
+    details: "年龄：35-40 · 精致、温暖微笑",
+    bestFor: "高端护肤、抗衰老",
     gradient: "from-rose-800/50 to-pink-900/50",
   },
   {
     id: "3",
-    name: "Fresh College Student",
-    details: "Age: 20-24 · Energetic, youthful glow",
-    bestFor: "Budget-friendly skincare, students",
+    name: "清新大学生",
+    details: "年龄：20-24 · 活力、青春光彩",
+    bestFor: "平价护肤、学生群体",
     gradient: "from-cyan-800/50 to-teal-900/50",
   },
   {
     id: "4",
-    name: "Beauty Influencer",
-    details: "Age: 28-32 · Trendy, expressive",
-    bestFor: "Social-media-style ads",
+    name: "美妆博主",
+    details: "年龄：28-32 · 时尚、表现力强",
+    bestFor: "社交媒体风格广告",
     gradient: "from-amber-800/50 to-orange-900/50",
   },
 ]
 
 const QUICK_TAGS = {
-  gender: ["Female", "Male"],
+  gender: ["女性", "男性"],
   age: ["20s", "30s", "40s", "50s"],
-  style: ["Professional", "Casual", "Sporty", "Elegant"],
+  style: ["职业", "休闲", "运动", "优雅"],
 }
 
-const PREVIEW_SLOTS = ["Front", "3/4 View", "Full Body Front", "Full Body Side"]
+const PREVIEW_SLOTS = ["正面", "3/4 侧面", "全身正面", "全身侧面"]
 
 export default function CharacterPage() {
   const [mode, setMode] = useState<"ai" | "custom">("ai")
   const [selectedChar, setSelectedChar] = useState<string | null>("1")
   const [selectedTags, setSelectedTags] = useState<Record<string, string>>({
-    gender: "Female",
+    gender: "女性",
     age: "20s",
   })
   const [generating, setGenerating] = useState(false)
@@ -74,10 +74,9 @@ export default function CharacterPage() {
     <div className="mx-auto max-w-3xl">
       <WizardStepper currentStep="character" />
 
-      <h1 className="text-2xl font-bold">Character Setup</h1>
+      <h1 className="text-2xl font-bold">人物设定</h1>
       <p className="mt-1 text-sm text-muted-foreground">
-        Define the person who will appear in your ad. AI will generate a
-        consistent character.
+        设定广告中出现的人物形象。AI 将生成一致性角色。
       </p>
 
       {/* Mode toggle */}
@@ -91,7 +90,7 @@ export default function CharacterPage() {
               : "text-zinc-400 hover:text-zinc-200"
           )}
         >
-          AI Recommend
+          AI 推荐
         </button>
         <button
           onClick={() => setMode("custom")}
@@ -102,7 +101,7 @@ export default function CharacterPage() {
               : "text-zinc-400 hover:text-zinc-200"
           )}
         >
-          Custom Description
+          自定义描述
         </button>
       </div>
 
@@ -110,8 +109,7 @@ export default function CharacterPage() {
       {mode === "ai" && (
         <>
           <p className="mt-4 text-sm text-muted-foreground">
-            Based on your product (Brightening Serum), we recommend these
-            character profiles:
+            基于你的产品（亮白精华），我们推荐以下人物形象：
           </p>
           <div className="mt-3 grid grid-cols-2 gap-3">
             {AI_CHARACTERS.map((char) => (
@@ -149,7 +147,7 @@ export default function CharacterPage() {
                     {char.details}
                   </p>
                   <p className="mt-0.5 pl-6 text-xs italic text-zinc-500">
-                    Best for: {char.bestFor}
+                    适合：{char.bestFor}
                   </p>
                 </CardContent>
               </Card>
@@ -157,7 +155,7 @@ export default function CharacterPage() {
           </div>
           <Button variant="ghost" className="mt-3 text-sm" size="sm">
             <RefreshCw className="mr-2 h-3.5 w-3.5" />
-            Regenerate Suggestions
+            重新推荐
           </Button>
         </>
       )}
@@ -167,7 +165,7 @@ export default function CharacterPage() {
         <>
           <Textarea
             className="mt-4 h-40"
-            placeholder='Describe the character you want in your ad. Example: A 28-year-old professional woman with shoulder-length black hair, warm smile, wearing a white blouse. She should look confident and approachable, like a friend recommending a product.'
+            placeholder='描述你想要的广告人物形象。例如：一位 28 岁的职场女性，齐肩黑发，温暖微笑，穿着白色衬衫。她应该看起来自信且亲切，像是朋友在推荐产品。'
           />
           <div className="mt-3 space-y-2">
             {Object.entries(QUICK_TAGS).map(([category, tags]) => (
@@ -203,7 +201,7 @@ export default function CharacterPage() {
             {generating ? (
               <Loader2 className="mr-2 h-4 w-4 animate-spin" />
             ) : null}
-            {generating ? "Generating..." : "Generate Character Preview"}
+            {generating ? "生成中..." : "生成人物预览"}
           </Button>
         </>
       )}
@@ -213,10 +211,10 @@ export default function CharacterPage() {
         <Card className="mt-6">
           <CardContent className="p-5">
             <div className="flex items-center justify-between">
-              <h3 className="text-sm font-semibold">Character Preview</h3>
+              <h3 className="text-sm font-semibold">人物预览</h3>
               <Button variant="ghost" size="sm">
                 <RefreshCw className="mr-1.5 h-3.5 w-3.5" />
-                Regenerate
+                重新生成
               </Button>
             </div>
             <div className="mt-3 grid grid-cols-4 gap-3">
@@ -244,7 +242,7 @@ export default function CharacterPage() {
             </div>
             <p className="mt-3 flex items-center gap-1.5 text-xs text-zinc-500">
               <span className="inline-block h-3 w-3 rounded-sm bg-zinc-700" />
-              Character will remain consistent across all shots
+              人物形象将在所有镜头中保持一致
             </p>
           </CardContent>
         </Card>
@@ -252,9 +250,9 @@ export default function CharacterPage() {
 
       <WizardActions
         backHref="/projects/new/step/settings"
-        backLabel="Back"
+        backLabel="返回"
         nextHref="/projects/new/step/branding"
-        nextLabel="Next: Branding"
+        nextLabel="下一步：品牌元素"
       />
     </div>
   )

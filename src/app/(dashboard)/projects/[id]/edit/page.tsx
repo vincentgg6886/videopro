@@ -32,7 +32,7 @@ export default function EditorPage() {
             <ArrowLeft className="h-5 w-5 text-muted-foreground hover:text-foreground" />
           </Link>
           <span className="text-sm font-medium">
-            XX Brightening Serum — Elevator Ad
+            XX 亮白精华 — 电梯广告
           </span>
         </div>
 
@@ -59,7 +59,7 @@ export default function EditorPage() {
             className="bg-gradient-to-r from-indigo-500 to-violet-500 text-sm"
             asChild
           >
-            <Link href="/projects/demo/export">Export</Link>
+            <Link href="/projects/demo/export">导出</Link>
           </Button>
           <Button variant="ghost" size="icon" className="h-8 w-8">
             <MoreHorizontal className="h-4 w-4" />

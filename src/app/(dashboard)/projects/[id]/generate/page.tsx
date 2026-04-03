@@ -18,17 +18,17 @@ export default function GenerationPage() {
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-xl font-bold">
-            XX Brightening Serum — Elevator Ad 15s
+            XX 亮白精华 — 电梯广告 15s
           </h1>
           <div className="mt-1 flex items-center gap-2">
             <Badge className="bg-amber-500/10 text-amber-500">
               <span className="mr-1.5 inline-block h-1.5 w-1.5 animate-pulse rounded-full bg-amber-500" />
-              Generating...
+              生成中...
             </Badge>
           </div>
         </div>
         <span className="text-sm text-muted-foreground">
-          Estimated: ~2 min remaining
+          预计剩余：约 2 分钟
         </span>
       </div>
 
@@ -56,11 +56,11 @@ export default function GenerationPage() {
       {/* Bottom bar */}
       <div className="mt-8 flex items-center justify-between border-t border-border pt-4">
         <Button variant="ghost" className="text-red-400 hover:text-red-300">
-          Cancel Generation
+          取消生成
         </Button>
-        <span className="text-sm text-muted-foreground">02:34 elapsed</span>
+        <span className="text-sm text-muted-foreground">已用时 02:34</span>
         <Button disabled className="opacity-50">
-          Continue to Editor
+          进入编辑器
           <ArrowRight className="ml-2 h-4 w-4" />
         </Button>
       </div>

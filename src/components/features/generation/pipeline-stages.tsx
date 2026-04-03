@@ -15,32 +15,32 @@ interface Stage {
 export const MOCK_STAGES: Stage[] = [
   {
     id: "analysis",
-    label: "Product Analysis",
+    label: "产品分析",
     icon: Search,
     status: "completed",
-    detail: "Completed in 8s",
+    detail: "用时 8 秒",
   },
   {
     id: "script",
-    label: "Creative Script",
+    label: "创意脚本",
     icon: FileText,
     status: "completed",
-    detail: "Completed in 15s",
+    detail: "用时 15 秒",
   },
   {
     id: "assets",
-    label: "Asset Generation",
+    label: "素材生成",
     icon: Wand2,
     status: "in_progress",
-    detail: "Generating character and product assets...",
-    subDetail: "3/5 assets complete",
+    detail: "正在生成人物和产品素材...",
+    subDetail: "已完成 3/5",
   },
   {
     id: "postprod",
-    label: "Post-Production",
+    label: "后期合成",
     icon: Film,
     status: "pending",
-    detail: "Waiting...",
+    detail: "等待中...",
   },
 ]
 

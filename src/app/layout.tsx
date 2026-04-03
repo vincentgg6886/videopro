@@ -8,9 +8,9 @@ const inter = Inter({
 })
 
 export const metadata: Metadata = {
-  title: "VideoPro — AI Video Ad Generator",
+  title: "VideoPro — AI 视频广告生成平台",
   description:
-    "AI-powered TVC video ad generation platform. Upload a product photo, get a professional commercial in minutes.",
+    "AI 驱动的 TVC 广告视频生成平台。上传产品图片，几分钟内获得专业级广告视频。",
 }
 
 export default function RootLayout({
@@ -19,7 +19,7 @@ export default function RootLayout({
   children: React.ReactNode
 }>) {
   return (
-    <html lang="en" className={`${inter.variable} dark`}>
+    <html lang="zh-CN" className={`${inter.variable} dark`}>
       <body className="min-h-screen bg-background text-foreground antialiased">
         {children}
       </body>

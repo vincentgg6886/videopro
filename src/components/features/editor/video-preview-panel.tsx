@@ -28,7 +28,7 @@ export function VideoPreviewPanel({ shot }: VideoPreviewPanelProps) {
       {/* Shot info bar */}
       <div className="mt-3 flex items-center gap-3 text-xs text-muted-foreground">
         <span>
-          Shot {shot.id} of 5
+          第 {shot.id} 个镜头，共 5 个
         </span>
         <span className="text-zinc-700">|</span>
         <span>{shot.type}</span>

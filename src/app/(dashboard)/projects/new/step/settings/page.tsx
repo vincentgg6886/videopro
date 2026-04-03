@@ -16,60 +16,60 @@ import { cn } from "@/lib/utils"
 const SCENES = [
   {
     id: "elevator",
-    label: "Elevator Ad",
-    description: "Best for: brand awareness, product launch",
+    label: "电梯广告",
+    description: "适合：品牌曝光、新品发布",
     icon: Building2,
     available: true,
   },
   {
     id: "social",
-    label: "Social Feed",
-    description: "Coming Soon",
+    label: "信息流广告",
+    description: "即将推出",
     icon: Smartphone,
     available: false,
   },
   {
     id: "preroll",
-    label: "Pre-roll",
-    description: "Coming Soon",
+    label: "贴片广告",
+    description: "即将推出",
     icon: MonitorPlay,
     available: false,
   },
 ]
 
 const DURATIONS = [
-  { value: "15", label: "15s", subtitle: "Standard elevator ad" },
-  { value: "30", label: "30s", subtitle: "Extended version" },
+  { value: "15", label: "15s", subtitle: "标准电梯广告" },
+  { value: "30", label: "30s", subtitle: "加长版" },
 ]
 
 const RATIOS = [
-  { value: "9:16", label: "9:16 Portrait", subtitle: "Elevator screens", icon: Smartphone },
-  { value: "16:9", label: "16:9 Landscape", subtitle: "Large displays", icon: Monitor },
+  { value: "9:16", label: "9:16 竖屏", subtitle: "电梯屏幕", icon: Smartphone },
+  { value: "16:9", label: "16:9 横屏", subtitle: "大屏幕", icon: Monitor },
 ]
 
 const STYLES = [
   {
     id: "premium",
-    label: "Premium",
-    description: "High-end, clean, sophisticated",
+    label: "高端品质",
+    description: "高端、简洁、大气",
     gradient: "from-amber-900/40 to-zinc-900",
   },
   {
     id: "warm",
-    label: "Warm & Friendly",
-    description: "Approachable, lifestyle, emotional",
+    label: "温暖亲和",
+    description: "亲切、生活化、有感染力",
     gradient: "from-orange-900/40 to-zinc-900",
   },
   {
     id: "impact",
-    label: "High Impact",
-    description: "Strong visuals, fast-paced, promotional",
+    label: "强视觉冲击",
+    description: "强视觉、快节奏、促销感",
     gradient: "from-red-900/40 to-zinc-900",
   },
   {
     id: "tech",
-    label: "Tech & Modern",
-    description: "Futuristic, data-driven, professional",
+    label: "科技现代",
+    description: "未来感、数据驱动、专业",
     gradient: "from-blue-900/40 to-zinc-900",
   },
 ]
@@ -84,14 +84,14 @@ export default function SettingsPage() {
     <div className="mx-auto max-w-3xl">
       <WizardStepper currentStep="settings" />
 
-      <h1 className="text-2xl font-bold">Ad Settings</h1>
+      <h1 className="text-2xl font-bold">广告设置</h1>
       <p className="mt-1 text-sm text-muted-foreground">
-        Configure your video ad specifications
+        配置你的视频广告参数
       </p>
 
       {/* Scene */}
       <section className="mt-6">
-        <h2 className="mb-3 text-sm font-semibold text-zinc-300">Ad Scene</h2>
+        <h2 className="mb-3 text-sm font-semibold text-zinc-300">广告场景</h2>
         <div className="grid grid-cols-3 gap-3">
           {SCENES.map((s) => (
             <Card
@@ -124,7 +124,7 @@ export default function SettingsPage() {
       {/* Duration + Ratio */}
       <div className="mt-6 grid grid-cols-2 gap-6">
         <section>
-          <h2 className="mb-3 text-sm font-semibold text-zinc-300">Duration</h2>
+          <h2 className="mb-3 text-sm font-semibold text-zinc-300">时长</h2>
           <div className="grid grid-cols-2 gap-3">
             {DURATIONS.map((d) => (
               <Card
@@ -148,7 +148,7 @@ export default function SettingsPage() {
 
         <section>
           <h2 className="mb-3 text-sm font-semibold text-zinc-300">
-            Aspect Ratio
+            画面比例
           </h2>
           <div className="grid grid-cols-2 gap-3">
             {RATIOS.map((r) => (
@@ -176,10 +176,10 @@ export default function SettingsPage() {
       {/* Style */}
       <section className="mt-6">
         <h2 className="mb-1 text-sm font-semibold text-zinc-300">
-          Style & Tone
+          风格调性
         </h2>
         <p className="mb-3 text-xs text-muted-foreground">
-          Choose the visual and emotional direction for your ad
+          选择广告的视觉风格和情感方向
         </p>
         <div className="grid grid-cols-2 gap-3">
           {STYLES.map((s) => (
@@ -220,9 +220,9 @@ export default function SettingsPage() {
 
       <WizardActions
         backHref="/projects/new/step/product"
-        backLabel="Back"
+        backLabel="返回"
         nextHref="/projects/new/step/character"
-        nextLabel="Next: Character"
+        nextLabel="下一步：人物设定"
       />
     </div>
   )

@@ -25,13 +25,13 @@ export default function LoginPage() {
         </div>
         <div>
           <h2 className="text-3xl font-bold leading-tight text-white">
-            Turn product photos
+            将产品图片
             <br />
-            into professional TVC ads
+            变成专业 TVC 广告
           </h2>
           <p className="mt-3 max-w-sm text-sm text-indigo-200/70">
-            AI-powered video generation with built-in advertising expertise.
-            Upload once, get broadcast-ready commercials in minutes.
+            AI 驱动的视频生成，内置广告行业专业知识。
+            上传一张图，几分钟获得播出级广告。
           </p>
         </div>
         <div className="rounded-xl border border-white/10 bg-white/5 p-6 backdrop-blur">
@@ -45,7 +45,7 @@ export default function LoginPage() {
             <div className="h-16 w-28 rounded-lg bg-gradient-to-br from-indigo-600/30 to-violet-600/30" />
           </div>
           <p className="mt-3 text-center text-xs text-indigo-200/50">
-            Product Photo → AI Generated TVC Ad
+            产品图片 → AI 生成 TVC 广告
           </p>
         </div>
       </div>
@@ -61,20 +61,20 @@ export default function LoginPage() {
             <span className="text-lg font-bold">VideoPro</span>
           </div>
 
-          <h1 className="text-2xl font-bold">Welcome back</h1>
+          <h1 className="text-2xl font-bold">欢迎回来</h1>
           <p className="mt-1 text-sm text-muted-foreground">
-            Sign in to your account
+            登录你的账户
           </p>
 
           <form className="mt-6 space-y-4">
             <div>
-              <Label htmlFor="email">Email</Label>
+              <Label htmlFor="email">邮箱</Label>
               <div className="relative mt-1.5">
                 <Mail className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
                 <Input
                   id="email"
                   type="email"
-                  placeholder="you@example.com"
+                  placeholder="请输入邮箱地址"
                   className="pl-9"
                 />
               </div>
@@ -82,12 +82,12 @@ export default function LoginPage() {
 
             <div>
               <div className="flex items-center justify-between">
-                <Label htmlFor="password">Password</Label>
+                <Label htmlFor="password">密码</Label>
                 <Link
                   href="#"
                   className="text-xs text-primary hover:underline"
                 >
-                  Forgot password?
+                  忘记密码？
                 </Link>
               </div>
               <div className="relative mt-1.5">
@@ -95,7 +95,7 @@ export default function LoginPage() {
                 <Input
                   id="password"
                   type={showPassword ? "text" : "password"}
-                  placeholder="Enter your password"
+                  placeholder="请输入密码"
                   className="pl-9 pr-9"
                 />
                 <button
@@ -114,7 +114,7 @@ export default function LoginPage() {
             </div>
 
             <Button className="w-full bg-primary" type="button" asChild>
-              <Link href="/dashboard">Sign In</Link>
+              <Link href="/dashboard">登录</Link>
             </Button>
           </form>
 
@@ -148,16 +148,16 @@ export default function LoginPage() {
                 d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"
               />
             </svg>
-            Sign in with Google
+            Google 账号登录
             <Badge variant="secondary" className="ml-2 text-[10px]">
-              Coming Soon
+              即将推出
             </Badge>
           </Button>
 
           <p className="mt-6 text-center text-sm text-muted-foreground">
-            Don&apos;t have an account?{" "}
+            还没有账户？{" "}
             <Link href="/register" className="text-primary hover:underline">
-              Sign up
+              立即注册
             </Link>
           </p>
         </div>

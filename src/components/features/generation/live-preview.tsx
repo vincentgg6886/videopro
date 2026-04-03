@@ -16,7 +16,7 @@ export function LivePreview() {
       <CardContent className="p-4">
         <h3 className="mb-3 flex items-center gap-1.5 text-sm font-semibold">
           <Play className="h-4 w-4 text-primary" />
-          Preview
+          预览
         </h3>
 
         {/* Video player */}
@@ -26,7 +26,7 @@ export function LivePreview() {
             <div className="flex h-14 w-14 items-center justify-center rounded-full bg-white/10 backdrop-blur">
               <Play className="h-6 w-6 text-white" />
             </div>
-            <p className="text-xs text-white/50">Preview loading...</p>
+            <p className="text-xs text-white/50">预览加载中...</p>
           </div>
 
           {/* Shot timeline */}
@@ -46,14 +46,14 @@ export function LivePreview() {
               ))}
             </div>
             <div className="mt-1 flex items-center justify-between text-[10px] text-zinc-400">
-              <span>2/5 shots ready</span>
+              <span>已完成 2/5 镜头</span>
               <span>00:05 / 00:15</span>
             </div>
           </div>
         </div>
 
         <p className="mt-2 text-center text-[10px] text-zinc-500">
-          Live preview updates as shots are generated
+          镜头生成后预览将自动更新
         </p>
       </CardContent>
     </Card>

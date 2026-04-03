@@ -26,11 +26,11 @@ import {
 import { cn } from "@/lib/utils"
 
 const ADDITIONAL_ASSETS = [
-  { id: "storyboard", label: "Storyboard Script (PDF)", size: "0.5 MB", icon: FileText, checked: true },
-  { id: "cover", label: "Video Cover Frame (PNG)", size: "1.2 MB", icon: ImageIcon, checked: true },
-  { id: "stills", label: "All Shot Stills (PNG, 5 files)", size: "4.8 MB", icon: Film, checked: true },
-  { id: "character", label: "Character Asset Pack (PNG)", size: "3.2 MB", icon: Users, checked: false },
-  { id: "product", label: "Product Assets (PNG)", size: "2.1 MB", icon: Package, checked: false },
+  { id: "storyboard", label: "分镜脚本 (PDF)", size: "0.5 MB", icon: FileText, checked: true },
+  { id: "cover", label: "视频封面 (PNG)", size: "1.2 MB", icon: ImageIcon, checked: true },
+  { id: "stills", label: "所有镜头静帧 (PNG, 5 张)", size: "4.8 MB", icon: Film, checked: true },
+  { id: "character", label: "人物素材包 (PNG)", size: "3.2 MB", icon: Users, checked: false },
+  { id: "product", label: "产品素材 (PNG)", size: "2.1 MB", icon: Package, checked: false },
 ]
 
 export default function ExportPage() {
@@ -55,9 +55,9 @@ export default function ExportPage() {
 
   return (
     <>
-      <h1 className="text-2xl font-bold">Export Video</h1>
+      <h1 className="text-2xl font-bold">导出视频</h1>
       <p className="mt-1 text-sm text-muted-foreground">
-        XX Brightening Serum — Elevator Ad 15s
+        XX 亮白精华 — 电梯广告 15s
       </p>
 
       <div className="mt-6 grid grid-cols-2 gap-6">
@@ -85,7 +85,7 @@ export default function ExportPage() {
             </CardContent>
           </Card>
           <div className="mt-2 flex items-center justify-center gap-3 text-xs text-muted-foreground">
-            <span>5 shots</span>
+            <span>5 个镜头</span>
             <span>&middot;</span>
             <span>15.0s</span>
             <span>&middot;</span>
@@ -100,10 +100,10 @@ export default function ExportPage() {
           {/* Video Export */}
           <Card>
             <CardContent className="space-y-4 p-6">
-              <h3 className="font-semibold">Video Settings</h3>
+              <h3 className="font-semibold">视频设置</h3>
 
               <div>
-                <Label className="text-xs">Resolution</Label>
+                <Label className="text-xs">分辨率</Label>
                 <div className="mt-2 space-y-2">
                   <label
                     className={cn(
@@ -127,14 +127,14 @@ export default function ExportPage() {
                     <input type="radio" name="resolution" disabled />
                     <span className="text-sm">4K (2160x3840)</span>
                     <Badge className="ml-auto bg-violet-500/10 text-[10px] text-violet-400">
-                      Pro Plan
+                      专业版
                     </Badge>
                   </label>
                 </div>
               </div>
 
               <div>
-                <Label className="text-xs">Format</Label>
+                <Label className="text-xs">格式</Label>
                 <Select defaultValue="mp4">
                   <SelectTrigger className="mt-1">
                     <SelectValue />
@@ -146,9 +146,9 @@ export default function ExportPage() {
               </div>
 
               <div>
-                <Label className="text-xs">Quality</Label>
+                <Label className="text-xs">画质</Label>
                 <div className="mt-2 flex items-center gap-3">
-                  <span className="text-[10px] text-zinc-500">Smaller</span>
+                  <span className="text-[10px] text-zinc-500">更小体积</span>
                   <input
                     type="range"
                     min="0"
@@ -156,10 +156,10 @@ export default function ExportPage() {
                     defaultValue="80"
                     className="h-1.5 flex-1 appearance-none rounded-full bg-zinc-800 accent-indigo-500"
                   />
-                  <span className="text-[10px] text-zinc-500">Best</span>
+                  <span className="text-[10px] text-zinc-500">最佳画质</span>
                 </div>
                 <p className="mt-1 text-right text-xs text-muted-foreground">
-                  Estimated file size: ~24 MB
+                  预计文件大小：约 24 MB
                 </p>
               </div>
 
@@ -173,12 +173,12 @@ export default function ExportPage() {
                   {exporting ? (
                     <>
                       <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                      Rendering... 67%
+                      渲染中... 67%
                     </>
                   ) : (
                     <>
                       <Download className="mr-2 h-4 w-4" />
-                      Export Video
+                      导出视频
                     </>
                   )}
                 </Button>
@@ -188,7 +188,7 @@ export default function ExportPage() {
                     <Check className="h-4 w-4 text-emerald-500" />
                     <div>
                       <p className="text-sm font-medium text-emerald-400">
-                        Video exported successfully!
+                        视频导出成功！
                       </p>
                       <p className="text-xs text-muted-foreground">
                         video-xx-serum-elevator-15s.mp4 &middot; 24.3 MB
@@ -197,7 +197,7 @@ export default function ExportPage() {
                   </div>
                   <Button className="w-full bg-emerald-600 hover:bg-emerald-700">
                     <Download className="mr-2 h-4 w-4" />
-                    Download Video
+                    下载视频
                   </Button>
                 </div>
               )}
@@ -207,7 +207,7 @@ export default function ExportPage() {
           {/* Additional Assets */}
           <Card>
             <CardContent className="space-y-3 p-6">
-              <h3 className="font-semibold">Additional Downloads</h3>
+              <h3 className="font-semibold">附加下载</h3>
 
               {ADDITIONAL_ASSETS.map((asset) => (
                 <label
@@ -230,7 +230,7 @@ export default function ExportPage() {
               ))}
 
               <Button variant="secondary" className="mt-2 w-full text-sm">
-                Download Selected
+                下载选中项
               </Button>
             </CardContent>
           </Card>

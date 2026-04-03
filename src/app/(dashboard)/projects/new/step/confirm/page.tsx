@@ -17,10 +17,9 @@ export default function ConfirmPage() {
     <div className="mx-auto max-w-3xl">
       <WizardStepper currentStep="confirm" />
 
-      <h1 className="text-2xl font-bold">Review & Generate</h1>
+      <h1 className="text-2xl font-bold">确认 & 生成</h1>
       <p className="mt-1 text-sm text-muted-foreground">
-        Review your settings before generating. You can go back to any step to
-        make changes.
+        生成前请确认你的设置。你可以返回任何步骤进行修改。
       </p>
 
       <div className="mt-6 space-y-3">
@@ -29,13 +28,13 @@ export default function ConfirmPage() {
           <CardHeader className="flex flex-row items-center justify-between pb-3">
             <div className="flex items-center gap-2 text-sm font-semibold">
               <ImageIcon className="h-4 w-4 text-primary" />
-              Product
+              产品
             </div>
             <Link
               href="/projects/new/step/product"
               className="text-sm text-primary hover:underline"
             >
-              Edit
+              编辑
             </Link>
           </CardHeader>
           <CardContent className="flex items-center gap-4 pt-0">
@@ -76,31 +75,31 @@ export default function ConfirmPage() {
           <CardHeader className="flex flex-row items-center justify-between pb-3">
             <div className="flex items-center gap-2 text-sm font-semibold">
               <Settings2 className="h-4 w-4 text-primary" />
-              Ad Settings
+              广告设置
             </div>
             <Link
               href="/projects/new/step/settings"
               className="text-sm text-primary hover:underline"
             >
-              Edit
+              编辑
             </Link>
           </CardHeader>
           <CardContent className="grid grid-cols-4 gap-4 pt-0">
             <div>
-              <p className="text-xs text-muted-foreground">Scene</p>
-              <p className="mt-0.5 text-sm font-medium">Elevator Ad</p>
+              <p className="text-xs text-muted-foreground">场景</p>
+              <p className="mt-0.5 text-sm font-medium">电梯广告</p>
             </div>
             <div>
-              <p className="text-xs text-muted-foreground">Duration</p>
-              <p className="mt-0.5 text-sm font-medium">15 seconds</p>
+              <p className="text-xs text-muted-foreground">时长</p>
+              <p className="mt-0.5 text-sm font-medium">15 秒</p>
             </div>
             <div>
-              <p className="text-xs text-muted-foreground">Aspect Ratio</p>
-              <p className="mt-0.5 text-sm font-medium">9:16 Portrait</p>
+              <p className="text-xs text-muted-foreground">画面比例</p>
+              <p className="mt-0.5 text-sm font-medium">9:16 竖屏</p>
             </div>
             <div>
-              <p className="text-xs text-muted-foreground">Style</p>
-              <p className="mt-0.5 text-sm font-medium">Premium</p>
+              <p className="text-xs text-muted-foreground">风格</p>
+              <p className="mt-0.5 text-sm font-medium">高端品质</p>
             </div>
           </CardContent>
         </Card>
@@ -110,13 +109,13 @@ export default function ConfirmPage() {
           <CardHeader className="flex flex-row items-center justify-between pb-3">
             <div className="flex items-center gap-2 text-sm font-semibold">
               <User className="h-4 w-4 text-primary" />
-              Character
+              人物
             </div>
             <Link
               href="/projects/new/step/character"
               className="text-sm text-primary hover:underline"
             >
-              Edit
+              编辑
             </Link>
           </CardHeader>
           <CardContent className="flex items-center gap-3 pt-0">
@@ -124,7 +123,7 @@ export default function ConfirmPage() {
               <User className="h-5 w-5 text-white/30" />
             </div>
             <p className="text-sm">
-              Young Professional Female, 25-30, confident and natural
+              年轻职场女性，25-30 岁，自信自然
             </p>
           </CardContent>
         </Card>
@@ -134,37 +133,37 @@ export default function ConfirmPage() {
           <CardHeader className="flex flex-row items-center justify-between pb-3">
             <div className="flex items-center gap-2 text-sm font-semibold">
               <Palette className="h-4 w-4 text-primary" />
-              Brand Elements
+              品牌元素
             </div>
             <Link
               href="/projects/new/step/branding"
               className="text-sm text-primary hover:underline"
             >
-              Edit
+              编辑
             </Link>
           </CardHeader>
           <CardContent className="grid grid-cols-4 gap-4 pt-0">
             <div>
               <p className="text-xs text-muted-foreground">Logo</p>
-              <p className="mt-0.5 text-sm font-medium">Uploaded</p>
+              <p className="mt-0.5 text-sm font-medium">已上传</p>
             </div>
             <div>
-              <p className="text-xs text-muted-foreground">Colors</p>
+              <p className="text-xs text-muted-foreground">颜色</p>
               <div className="mt-1 flex gap-1">
                 <div className="h-5 w-5 rounded-full bg-indigo-500" />
                 <div className="h-5 w-5 rounded-full bg-violet-500" />
               </div>
             </div>
             <div>
-              <p className="text-xs text-muted-foreground">Slogan</p>
+              <p className="text-xs text-muted-foreground">标语</p>
               <p className="mt-0.5 text-sm text-zinc-500 italic">
-                Not provided
+                未提供
               </p>
             </div>
             <div>
-              <p className="text-xs text-muted-foreground">Promo</p>
+              <p className="text-xs text-muted-foreground">促销</p>
               <p className="mt-0.5 text-sm text-zinc-500 italic">
-                Not provided
+                未提供
               </p>
             </div>
           </CardContent>
@@ -177,14 +176,13 @@ export default function ConfirmPage() {
           <Sparkles className="mt-0.5 h-5 w-5 text-primary" />
           <div>
             <p className="font-semibold">
-              Estimated generation time: ~4 minutes
+              预计生成时间：约 4 分钟
             </p>
             <p className="mt-0.5 text-sm text-muted-foreground">
-              This will use 1 credit from your plan (38 remaining)
+              将消耗 1 个额度（剩余 38 个）
             </p>
             <p className="mt-0.5 text-sm text-muted-foreground">
-              AI will generate a complete 15-second TVC ad with 5 shots,
-              character consistency, voiceover, and background music.
+              AI 将生成一条完整的 15 秒 TVC 广告，包含 5 个镜头、一致性人物、配音和背景音乐。
             </p>
           </div>
         </div>
@@ -193,14 +191,14 @@ export default function ConfirmPage() {
       {/* Action bar */}
       <div className="sticky bottom-0 mt-8 flex items-center justify-between border-t border-border bg-background py-4">
         <Button variant="ghost" asChild>
-          <Link href="/projects/new/step/branding">← Back</Link>
+          <Link href="/projects/new/step/branding">← 返回</Link>
         </Button>
         <Button
           size="lg"
           className="bg-gradient-to-r from-indigo-500 to-violet-500 px-8 text-base hover:from-indigo-600 hover:to-violet-600"
         >
           <Sparkles className="mr-2 h-4 w-4" />
-          Generate Video
+          生成视频
         </Button>
       </div>
     </div>

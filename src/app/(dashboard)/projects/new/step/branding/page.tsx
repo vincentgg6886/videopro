@@ -30,9 +30,9 @@ export default function BrandingPage() {
     <div className="mx-auto max-w-3xl">
       <WizardStepper currentStep="branding" />
 
-      <h1 className="text-2xl font-bold">Brand Elements</h1>
+      <h1 className="text-2xl font-bold">品牌元素</h1>
       <p className="mt-1 text-sm text-muted-foreground">
-        Add your brand identity to the video. All fields are optional.
+        为视频添加品牌标识。所有字段均为选填。
       </p>
 
       <div className="mt-6 grid grid-cols-5 gap-6">
@@ -41,8 +41,8 @@ export default function BrandingPage() {
           {/* Logo */}
           <div>
             <Label className="text-sm font-semibold text-zinc-300">
-              Brand Logo{" "}
-              <span className="font-normal text-zinc-500">(Optional)</span>
+              品牌 Logo{" "}
+              <span className="font-normal text-zinc-500">（选填）</span>
             </Label>
             {!logoUploaded ? (
               <div
@@ -53,9 +53,9 @@ export default function BrandingPage() {
                   <Upload className="h-5 w-5 text-zinc-500" />
                 </div>
                 <div>
-                  <p className="text-sm text-zinc-300">Upload your logo</p>
+                  <p className="text-sm text-zinc-300">上传品牌 Logo</p>
                   <p className="text-xs text-zinc-500">
-                    PNG or SVG with transparent background recommended
+                    推荐使用 PNG 或 SVG 透明背景格式
                   </p>
                 </div>
               </div>
@@ -68,24 +68,24 @@ export default function BrandingPage() {
                   onClick={() => setLogoUploaded(false)}
                   className="text-xs text-red-400 hover:text-red-300"
                 >
-                  <X className="mr-0.5 inline h-3 w-3" /> Remove
+                  <X className="mr-0.5 inline h-3 w-3" /> 移除
                 </button>
               </div>
             )}
             <p className="mt-1 text-xs text-zinc-500">
-              Logo will appear in the opening and closing frames
+              Logo 将出现在片头和片尾画面中
             </p>
           </div>
 
           {/* Colors */}
           <div>
             <Label className="text-sm font-semibold text-zinc-300">
-              Brand Colors{" "}
-              <span className="font-normal text-zinc-500">(Optional)</span>
+              品牌色{" "}
+              <span className="font-normal text-zinc-500">（选填）</span>
             </Label>
             <div className="mt-2 flex gap-4">
               <div className="flex items-center gap-2">
-                <label className="text-xs text-zinc-400">Primary</label>
+                <label className="text-xs text-zinc-400">主色</label>
                 <div
                   className="h-8 w-8 cursor-pointer rounded-full border-2 border-zinc-600"
                   style={{ backgroundColor: safePrimary }}
@@ -97,7 +97,7 @@ export default function BrandingPage() {
                 />
               </div>
               <div className="flex items-center gap-2">
-                <label className="text-xs text-zinc-400">Secondary</label>
+                <label className="text-xs text-zinc-400">辅色</label>
                 <div
                   className="h-8 w-8 cursor-pointer rounded-full border-2 border-zinc-600"
                   style={{ backgroundColor: safeSecondary }}
@@ -121,12 +121,12 @@ export default function BrandingPage() {
           {/* Slogan */}
           <div>
             <Label className="text-sm font-semibold text-zinc-300">
-              Brand Slogan{" "}
-              <span className="font-normal text-zinc-500">(Optional)</span>
+              品牌标语{" "}
+              <span className="font-normal text-zinc-500">（选填）</span>
             </Label>
             <Input
               className="mt-2"
-              placeholder='e.g. "Beauty Starts from Within"'
+              placeholder='例如："美，由内而生"'
               value={slogan}
               onChange={(e) => setSlogan(e.target.value)}
               maxLength={50}
@@ -139,17 +139,17 @@ export default function BrandingPage() {
           {/* Promo */}
           <div>
             <Label className="text-sm font-semibold text-zinc-300">
-              Promotional Message{" "}
-              <span className="font-normal text-zinc-500">(Optional)</span>
+              促销信息{" "}
+              <span className="font-normal text-zinc-500">（选填）</span>
             </Label>
             <Input
               className="mt-2"
-              placeholder='e.g. "Limited Time 20% Off" or "Search XX on Tmall"'
+              placeholder='例如："限时 8 折" 或 "天猫搜索 XX"'
               value={promo}
               onChange={(e) => setPromo(e.target.value)}
             />
             <p className="mt-1 text-xs text-zinc-500">
-              This will appear in the closing CTA frame
+              将出现在片尾行动号召画面中
             </p>
           </div>
         </div>
@@ -158,7 +158,7 @@ export default function BrandingPage() {
         <div className="col-span-2">
           <div className="flex items-center gap-1.5 text-sm text-zinc-400">
             <Eye className="h-4 w-4" />
-            End Frame Preview
+            片尾画面预览
           </div>
           <Card className="mt-2 overflow-hidden">
             <CardContent className="flex aspect-[9/16] flex-col items-center justify-center p-6 text-center">
@@ -205,9 +205,9 @@ export default function BrandingPage() {
 
       <WizardActions
         backHref="/projects/new/step/character"
-        backLabel="Back"
+        backLabel="返回"
         nextHref="/projects/new/step/confirm"
-        nextLabel="Next: Confirm"
+        nextLabel="下一步：确认"
       />
     </div>
   )

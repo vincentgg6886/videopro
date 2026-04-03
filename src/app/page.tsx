@@ -20,39 +20,33 @@ import { Card, CardContent } from "@/components/ui/card"
 const FEATURES = [
   {
     icon: Brain,
-    title: "Industry KnowHow Built-In",
-    description:
-      "AI trained on proven TVC advertising structures and strategies",
+    title: "内置行业 KnowHow",
+    description: "AI 学习了经过验证的 TVC 广告结构和策略，生成的不只是视频，而是「对的」广告",
   },
   {
     icon: Wand2,
-    title: "One-Click Generation",
-    description:
-      "Upload a photo, configure settings, and let AI handle the rest",
+    title: "一键生成",
+    description: "上传产品图、配置参数，剩下的全交给 AI 自动完成",
   },
   {
     icon: Film,
-    title: "Professional Storyboards",
-    description:
-      "AI creates shot-by-shot storyboards following TVC best practices",
+    title: "专业级分镜头",
+    description: "AI 按照 TVC 最佳实践自动创建逐镜头分镜脚本",
   },
   {
     icon: User,
-    title: "Consistent Characters",
-    description:
-      "AI-generated characters maintain consistency across all shots",
+    title: "人物一致性",
+    description: "AI 生成的人物在所有镜头中保持高度一致，无需手动调整",
   },
   {
     icon: ImageIcon,
-    title: "Smart Product Enhancement",
-    description:
-      "Auto background removal, enhancement, and multi-angle generation",
+    title: "智能产品图处理",
+    description: "自动抠图、画质增强、多角度生成，随手拍也能出大片",
   },
   {
     icon: PenTool,
-    title: "Edit & Iterate",
-    description:
-      "Regenerate individual shots, adjust scripts, swap music",
+    title: "灵活编辑迭代",
+    description: "单镜头重新生成、修改文案、更换配音和音乐，随心调整",
   },
 ]
 
@@ -60,33 +54,30 @@ const STEPS = [
   {
     number: "01",
     icon: Upload,
-    title: "Upload Product Photo",
-    description:
-      "Snap a photo of your product — even a casual phone shot works perfectly",
+    title: "上传产品照片",
+    description: "随手拍一张产品图即可，不需要专业级照片",
   },
   {
     number: "02",
     icon: Settings,
-    title: "Configure Ad Settings",
-    description:
-      "Choose duration, style, and character — AI recommends the best options",
+    title: "配置广告参数",
+    description: "选择时长、风格、人物形象，AI 智能推荐最佳方案",
   },
   {
     number: "03",
     icon: Play,
-    title: "Get Your Video",
-    description:
-      "AI generates a complete TVC ad with storyboard, voiceover, and music",
+    title: "获取成片",
+    description: "AI 自动生成完整 TVC 广告，包含分镜、配音和音乐",
   },
 ]
 
 const PIPELINE_NODES = [
-  "Product Photo",
-  "AI Analysis",
-  "Script & Storyboard",
-  "Character Generation",
-  "Video Generation",
-  "Final TVC",
+  "产品图片",
+  "AI 分析",
+  "脚本 & 分镜",
+  "人物生成",
+  "视频生成",
+  "成片输出",
 ]
 
 export default function LandingPage() {
@@ -103,13 +94,13 @@ export default function LandingPage() {
           </div>
           <div className="flex items-center gap-3">
             <Button variant="ghost" asChild>
-              <Link href="/login">Login</Link>
+              <Link href="/login">登录</Link>
             </Button>
             <Button
               className="bg-gradient-to-r from-indigo-500 to-violet-500"
               asChild
             >
-              <Link href="/register">Get Started</Link>
+              <Link href="/register">免费注册</Link>
             </Button>
           </div>
         </div>
@@ -120,15 +111,15 @@ export default function LandingPage() {
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(99,102,241,0.08),transparent_70%)]" />
         <div className="mx-auto max-w-6xl px-6 pb-20 pt-24 text-center">
           <h1 className="mx-auto max-w-3xl text-5xl font-bold leading-tight tracking-tight">
-            Upload a Product Photo.
+            上传一张产品图
             <br />
             <span className="bg-gradient-to-r from-indigo-400 to-violet-400 bg-clip-text text-transparent">
-              Get a Professional TVC Ad.
+              生成一条专业 TVC 广告
             </span>
           </h1>
           <p className="mx-auto mt-5 max-w-xl text-lg text-muted-foreground">
-            AI-powered video ad generation with built-in advertising expertise.
-            From product photo to broadcast-ready commercial in minutes.
+            AI 驱动的视频广告生成平台，内置广告行业专业知识。
+            从产品图到播出级广告，只需几分钟。
           </p>
           <Button
             size="lg"
@@ -137,11 +128,11 @@ export default function LandingPage() {
           >
             <Link href="/register">
               <Sparkles className="mr-2 h-5 w-5" />
-              Start Creating — Free
+              免费开始创作
             </Link>
           </Button>
           <p className="mt-3 text-sm text-muted-foreground">
-            No credit card required &middot; 3 free videos per month
+            无需信用卡 &middot; 每月 3 条免费视频
           </p>
 
           {/* Hero mockup */}
@@ -153,7 +144,7 @@ export default function LandingPage() {
                 <div className="h-3 w-3 rounded-full bg-zinc-700" />
                 <div className="h-3 w-3 rounded-full bg-zinc-700" />
                 <span className="ml-4 text-xs text-zinc-500">
-                  VideoPro — Dashboard
+                  VideoPro — 工作台
                 </span>
               </div>
               <div className="aspect-[16/9] bg-gradient-to-br from-zinc-900 via-indigo-950/30 to-violet-950/20 p-8">
@@ -169,10 +160,7 @@ export default function LandingPage() {
                   <div className="flex-1 space-y-4">
                     <div className="flex gap-3">
                       {[1, 2, 3, 4].map((i) => (
-                        <div
-                          key={i}
-                          className="flex-1 rounded-lg bg-zinc-800/50 p-3"
-                        >
+                        <div key={i} className="flex-1 rounded-lg bg-zinc-800/50 p-3">
                           <div className="h-2 w-12 rounded bg-zinc-600" />
                           <div className="mt-2 h-5 w-8 rounded bg-zinc-500" />
                         </div>
@@ -180,19 +168,8 @@ export default function LandingPage() {
                     </div>
                     <div className="grid grid-cols-3 gap-3">
                       {[1, 2, 3].map((i) => (
-                        <div
-                          key={i}
-                          className="overflow-hidden rounded-lg bg-zinc-800/50"
-                        >
-                          <div
-                            className={`aspect-video bg-gradient-to-br ${
-                              i === 1
-                                ? "from-violet-800/40"
-                                : i === 2
-                                  ? "from-amber-800/40"
-                                  : "from-blue-800/40"
-                            } to-transparent`}
-                          />
+                        <div key={i} className="overflow-hidden rounded-lg bg-zinc-800/50">
+                          <div className={`aspect-video bg-gradient-to-br ${i === 1 ? "from-violet-800/40" : i === 2 ? "from-amber-800/40" : "from-blue-800/40"} to-transparent`} />
                           <div className="p-2">
                             <div className="h-2 w-16 rounded bg-zinc-600" />
                           </div>
@@ -211,7 +188,7 @@ export default function LandingPage() {
       <section className="border-t border-border/50 py-20">
         <div className="mx-auto max-w-6xl px-6">
           <h2 className="text-center text-3xl font-bold">
-            Three Steps to Your TVC Ad
+            三步生成你的 TVC 广告
           </h2>
           <div className="mx-auto mt-1 h-1 w-24 rounded-full bg-gradient-to-r from-indigo-500 to-violet-500" />
 
@@ -225,9 +202,7 @@ export default function LandingPage() {
                   <step.icon className="h-6 w-6 text-zinc-300" />
                 </div>
                 <h3 className="mt-4 text-lg font-semibold">{step.title}</h3>
-                <p className="mt-2 text-sm text-muted-foreground">
-                  {step.description}
-                </p>
+                <p className="mt-2 text-sm text-muted-foreground">{step.description}</p>
                 {i < STEPS.length - 1 && (
                   <ChevronRight className="absolute -right-4 top-12 hidden h-5 w-5 text-zinc-600 lg:block" />
                 )}
@@ -242,7 +217,7 @@ export default function LandingPage() {
         <div className="absolute inset-0 bg-[linear-gradient(to_right,rgba(99,102,241,0.02)_1px,transparent_1px),linear-gradient(to_bottom,rgba(99,102,241,0.02)_1px,transparent_1px)] bg-[size:64px_64px]" />
         <div className="relative mx-auto max-w-6xl px-6">
           <h2 className="text-center text-3xl font-bold">
-            Powered by Advertising Intelligence
+            广告智能驱动的全链路生成
           </h2>
           <div className="mt-12 flex items-center justify-between">
             {PIPELINE_NODES.map((node, i) => (
@@ -251,9 +226,7 @@ export default function LandingPage() {
                   <div className="flex h-16 w-16 items-center justify-center rounded-xl border border-zinc-800 bg-zinc-900">
                     <Search className="h-6 w-6 text-indigo-400" />
                   </div>
-                  <p className="mt-2 max-w-[100px] text-center text-xs text-zinc-400">
-                    {node}
-                  </p>
+                  <p className="mt-2 max-w-[100px] text-center text-xs text-zinc-400">{node}</p>
                 </div>
                 {i < PIPELINE_NODES.length - 1 && (
                   <div className="mx-1 h-0.5 w-8 bg-gradient-to-r from-indigo-500/50 to-violet-500/50" />
@@ -268,7 +241,7 @@ export default function LandingPage() {
       <section className="border-t border-border/50 py-20">
         <div className="mx-auto max-w-6xl px-6">
           <h2 className="text-center text-3xl font-bold">
-            Everything You Need to Create Ads
+            创作广告所需的一切
           </h2>
           <div className="mt-12 grid grid-cols-2 gap-4 lg:grid-cols-3">
             {FEATURES.map((feature) => (
@@ -276,9 +249,7 @@ export default function LandingPage() {
                 <CardContent className="p-6">
                   <feature.icon className="h-8 w-8 text-indigo-400" />
                   <h3 className="mt-3 font-semibold">{feature.title}</h3>
-                  <p className="mt-1.5 text-sm text-muted-foreground">
-                    {feature.description}
-                  </p>
+                  <p className="mt-1.5 text-sm text-muted-foreground">{feature.description}</p>
                 </CardContent>
               </Card>
             ))}
@@ -291,10 +262,10 @@ export default function LandingPage() {
         <div className="mx-auto max-w-6xl px-6 py-20">
           <div className="rounded-2xl bg-gradient-to-br from-indigo-950/50 to-violet-950/50 px-12 py-16 text-center">
             <h2 className="text-3xl font-bold">
-              Ready to Transform Your Ad Production?
+              准备好革新你的广告制作了吗？
             </h2>
             <p className="mx-auto mt-3 max-w-md text-muted-foreground">
-              Start creating professional TVC ads in minutes, not weeks.
+              几分钟内创作出专业级 TVC 广告，不再需要数周等待。
             </p>
             <Button
               size="lg"
@@ -302,12 +273,12 @@ export default function LandingPage() {
               asChild
             >
               <Link href="/register">
-                Get Started Free
+                免费开始
                 <ArrowRight className="ml-2 h-5 w-5" />
               </Link>
             </Button>
             <p className="mt-3 text-sm text-zinc-500">
-              No credit card required &middot; 3 free videos per month
+              无需信用卡 &middot; 每月 3 条免费视频
             </p>
           </div>
         </div>
@@ -322,17 +293,11 @@ export default function LandingPage() {
             </div>
             <span className="font-medium text-zinc-400">VideoPro</span>
           </div>
-          <p>&copy; 2026 VideoPro. All rights reserved.</p>
+          <p>&copy; 2026 VideoPro. 保留所有权利。</p>
           <div className="flex gap-4">
-            <Link href="#" className="hover:text-zinc-300">
-              Terms
-            </Link>
-            <Link href="#" className="hover:text-zinc-300">
-              Privacy
-            </Link>
-            <Link href="#" className="hover:text-zinc-300">
-              Contact
-            </Link>
+            <Link href="#" className="hover:text-zinc-300">服务条款</Link>
+            <Link href="#" className="hover:text-zinc-300">隐私政策</Link>
+            <Link href="#" className="hover:text-zinc-300">联系我们</Link>
           </div>
         </div>
       </footer>

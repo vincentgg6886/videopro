@@ -14,7 +14,7 @@ interface WizardActionsProps {
 
 export function WizardActions({
   backHref,
-  backLabel = "Back",
+  backLabel = "返回",
   nextHref,
   nextLabel,
   nextDisabled = false,

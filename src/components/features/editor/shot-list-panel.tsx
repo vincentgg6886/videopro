@@ -18,35 +18,35 @@ export const MOCK_SHOTS: Shot[] = [
     id: 1,
     type: "Close-up",
     duration: "3s",
-    voiceover: '"Dull skin holding you back?"',
+    voiceover: '"皮肤暗沉没光泽？"',
     thumbnailGradient: "from-rose-900/40 to-zinc-900",
   },
   {
     id: 2,
     type: "Product",
     duration: "2s",
-    voiceover: '"XX Serum, dual brightening power"',
+    voiceover: '"XX 精华，双重焕亮"',
     thumbnailGradient: "from-violet-900/40 to-zinc-900",
   },
   {
     id: 3,
     type: "Medium",
     duration: "5s",
-    voiceover: '"Niacinamide + VC dual formula, 28-day visible brightening"',
+    voiceover: '"烟酰胺+VC 双效配方，28 天肉眼可见提亮"',
     thumbnailGradient: "from-indigo-900/40 to-zinc-900",
   },
   {
     id: 4,
     type: "Split-screen",
     duration: "3s",
-    voiceover: '"One bottle for bare-face confidence"',
+    voiceover: '"一瓶开启素颜自信"',
     thumbnailGradient: "from-emerald-900/40 to-zinc-900",
   },
   {
     id: 5,
     type: "End-frame",
     duration: "2s",
-    voiceover: '"Search XX Serum, limited 20% off"',
+    voiceover: '"搜索 XX 精华，限时 8 折"',
     thumbnailGradient: "from-amber-900/40 to-zinc-900",
   },
 ]
@@ -65,9 +65,9 @@ export function ShotListPanel({
   return (
     <div className="flex h-full w-[280px] flex-col border-r border-border bg-card">
       <div className="border-b border-border px-4 py-3">
-        <h3 className="text-sm font-semibold">Shots</h3>
+        <h3 className="text-sm font-semibold">镜头</h3>
         <p className="text-xs text-muted-foreground">
-          {shots.length} shots &middot; 15s total
+          {shots.length} 个镜头 &middot; 共 15 秒
         </p>
       </div>
 
@@ -122,9 +122,9 @@ export function ShotListPanel({
             {/* Actions */}
             <div className="mt-2 flex gap-1">
               {[
-                { icon: RefreshCw, label: "Regenerate shot" },
-                { icon: Pencil, label: "Edit prompt" },
-                { icon: Trash2, label: "Delete shot" },
+                { icon: RefreshCw, label: "重新生成镜头" },
+                { icon: Pencil, label: "编辑提示词" },
+                { icon: Trash2, label: "删除镜头" },
               ].map(({ icon: Icon, label }) => (
                 <button
                   key={label}
@@ -141,7 +141,7 @@ export function ShotListPanel({
 
         <Button variant="ghost" size="sm" className="w-full text-xs">
           <Plus className="mr-1.5 h-3.5 w-3.5" />
-          Add Shot
+          添加镜头
         </Button>
       </div>
     </div>

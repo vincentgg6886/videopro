@@ -35,7 +35,7 @@ const MOCK_PROJECTS: Project[] = [
     status: "completed",
     specs: "15s · 9:16 · Elevator Ad",
     thumbnailColor: "from-violet-900/50 to-indigo-900/50",
-    updatedAt: "2 hours ago",
+    updatedAt: "2 小时前",
   },
   {
     id: "2",
@@ -44,7 +44,7 @@ const MOCK_PROJECTS: Project[] = [
     status: "generating",
     specs: "30s · 16:9 · Elevator Ad",
     thumbnailColor: "from-orange-900/50 to-amber-900/50",
-    updatedAt: "15 min ago",
+    updatedAt: "15 分钟前",
   },
   {
     id: "3",
@@ -53,7 +53,7 @@ const MOCK_PROJECTS: Project[] = [
     status: "completed",
     specs: "15s · 9:16 · Elevator Ad",
     thumbnailColor: "from-blue-900/50 to-cyan-900/50",
-    updatedAt: "1 day ago",
+    updatedAt: "1 天前",
   },
   {
     id: "4",
@@ -62,7 +62,7 @@ const MOCK_PROJECTS: Project[] = [
     status: "draft",
     specs: "15s · 9:16 · Elevator Ad",
     thumbnailColor: "from-green-900/50 to-emerald-900/50",
-    updatedAt: "3 days ago",
+    updatedAt: "3 天前",
   },
   {
     id: "5",
@@ -71,7 +71,7 @@ const MOCK_PROJECTS: Project[] = [
     status: "failed",
     specs: "15s · 9:16 · Elevator Ad",
     thumbnailColor: "from-red-900/50 to-rose-900/50",
-    updatedAt: "5 days ago",
+    updatedAt: "5 天前",
   },
   {
     id: "6",
@@ -80,7 +80,7 @@ const MOCK_PROJECTS: Project[] = [
     status: "completed",
     specs: "30s · 16:9 · Elevator Ad",
     thumbnailColor: "from-amber-900/50 to-yellow-900/50",
-    updatedAt: "1 week ago",
+    updatedAt: "1 周前",
   },
 ]
 
@@ -89,19 +89,19 @@ const STATUS_CONFIG: Record<
   { label: string; className: string }
 > = {
   draft: {
-    label: "Draft",
+    label: "草稿",
     className: "bg-zinc-700/50 text-zinc-300",
   },
   generating: {
-    label: "Generating",
+    label: "生成中",
     className: "bg-amber-500/10 text-amber-500",
   },
   completed: {
-    label: "Completed",
+    label: "已完成",
     className: "bg-emerald-500/10 text-emerald-500",
   },
   failed: {
-    label: "Failed",
+    label: "失败",
     className: "bg-red-500/10 text-red-500",
   },
 }
@@ -113,12 +113,12 @@ export function ProjectGrid() {
     <div className="mt-8">
       {/* Section header */}
       <div className="flex items-center justify-between">
-        <h2 className="text-lg font-semibold">Recent Projects</h2>
+        <h2 className="text-lg font-semibold">最近项目</h2>
         <div className="flex items-center gap-3">
           <div className="relative">
             <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
             <Input
-              placeholder="Search projects..."
+              placeholder="搜索项目..."
               className="w-60 pl-9"
             />
           </div>
@@ -223,12 +223,12 @@ export function EmptyState() {
       <div className="flex h-20 w-20 items-center justify-center rounded-2xl bg-primary/10">
         <Sparkles className="h-10 w-10 text-primary" />
       </div>
-      <h3 className="mt-6 text-xl font-semibold">No projects yet</h3>
+      <h3 className="mt-6 text-xl font-semibold">暂无项目</h3>
       <p className="mt-2 text-sm text-muted-foreground">
-        Create your first AI-generated video ad
+        创建你的第一个 AI 视频广告
       </p>
       <Button className="mt-6 bg-gradient-to-r from-indigo-500 to-violet-500">
-        Create Project
+        创建项目
       </Button>
     </div>
   )

@@ -9,30 +9,30 @@ import { Card, CardContent } from "@/components/ui/card"
 
 const STATS = [
   {
-    label: "Total Projects",
+    label: "总项目数",
     value: "24",
-    change: "+3 this week",
+    change: "+3 本周",
     changeType: "positive" as const,
     icon: FolderOpen,
   },
   {
-    label: "Videos Generated",
+    label: "已生成视频",
     value: "156",
-    change: "+12 this month",
+    change: "+12 本月",
     changeType: "positive" as const,
     icon: Film,
   },
   {
-    label: "Credits Remaining",
+    label: "剩余额度",
     value: "38",
-    change: "of 50",
+    change: "/ 50",
     changeType: "neutral" as const,
     icon: Coins,
   },
   {
-    label: "Avg. Generation Time",
+    label: "平均生成时间",
     value: "4.2 min",
-    change: "↓ 0.3 min",
+    change: "↓ 0.3 分钟",
     changeType: "positive" as const,
     icon: Clock,
   },

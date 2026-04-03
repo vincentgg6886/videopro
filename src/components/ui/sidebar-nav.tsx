@@ -15,10 +15,10 @@ import { Avatar, AvatarFallback } from "@/components/ui/avatar"
 import { Progress } from "@/components/ui/progress"
 
 const NAV_ITEMS = [
-  { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
-  { href: "/projects", label: "My Projects", icon: FolderOpen },
-  { href: "/assets", label: "Assets Library", icon: ImageIcon },
-  { href: "/settings", label: "Settings", icon: Settings },
+  { href: "/dashboard", label: "工作台", icon: LayoutDashboard },
+  { href: "/projects", label: "我的项目", icon: FolderOpen },
+  { href: "/assets", label: "素材库", icon: ImageIcon },
+  { href: "/settings", label: "设置", icon: Settings },
 ]
 
 export function SidebarNav() {
@@ -60,8 +60,8 @@ export function SidebarNav() {
       {/* Usage */}
       <div className="border-t border-border px-4 py-3">
         <div className="mb-1 flex items-center justify-between text-xs text-muted-foreground">
-          <span>12 / 50 videos</span>
-          <span>this month</span>
+          <span>12 / 50 条视频</span>
+          <span>本月</span>
         </div>
         <Progress value={24} className="h-1.5" />
       </div>
@@ -75,7 +75,7 @@ export function SidebarNav() {
             </AvatarFallback>
           </Avatar>
           <div className="flex-1 text-left">
-            <p className="text-sm font-medium leading-none">Demo User</p>
+            <p className="text-sm font-medium leading-none">演示用户</p>
             <p className="mt-0.5 truncate text-xs text-muted-foreground">
               demo@videopro.ai
             </p>

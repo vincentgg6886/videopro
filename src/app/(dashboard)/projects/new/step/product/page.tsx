@@ -70,10 +70,9 @@ export default function ProductUploadPage() {
     <div className="mx-auto max-w-3xl">
       <WizardStepper currentStep="product" />
 
-      <h1 className="text-2xl font-bold">Upload Your Product</h1>
+      <h1 className="text-2xl font-bold">上传产品图片</h1>
       <p className="mt-1 text-sm text-muted-foreground">
-        Upload 1-5 product photos. Don&apos;t worry about quality — even phone
-        snapshots work.
+        上传 1-5 张产品照片。不用担心画质，手机随手拍也可以。
       </p>
 
       {/* Upload area */}
@@ -83,14 +82,14 @@ export default function ProductUploadPage() {
       >
         <Upload className="h-12 w-12 text-zinc-500" />
         <p className="mt-3 text-sm text-zinc-300">
-          Drag & drop your product photos here
+          拖拽产品照片到这里
         </p>
-        <p className="mt-1 text-xs text-zinc-500">or</p>
+        <p className="mt-1 text-xs text-zinc-500">或</p>
         <Button variant="default" size="sm" className="mt-2">
-          Browse Files
+          选择文件
         </Button>
         <p className="mt-3 text-xs text-zinc-500">
-          Supports JPG, PNG, WEBP &middot; Max 10MB each
+          支持 JPG、PNG、WEBP &middot; 每张最大 10MB
         </p>
       </div>
 
@@ -124,7 +123,7 @@ export default function ProductUploadPage() {
             </button>
           )}
           <span className="ml-2 text-xs text-zinc-500">
-            {images.length}/5 photos
+            {images.length}/5 张照片
           </span>
         </div>
       )}
@@ -136,13 +135,13 @@ export default function ProductUploadPage() {
             <Loader2 className="h-5 w-5 animate-spin text-primary" />
             <div>
               <div className="flex items-center gap-2">
-                <span className="font-medium">AI Analysis</span>
+                <span className="font-medium">AI 分析</span>
                 <Badge className="bg-gradient-to-r from-indigo-500 to-violet-500 text-xs">
-                  Analyzing...
+                  分析中...
                 </Badge>
               </div>
               <p className="mt-0.5 text-sm text-muted-foreground">
-                Identifying product category, name, and selling points...
+                正在识别产品类别、名称和卖点...
               </p>
             </div>
           </CardContent>
@@ -154,17 +153,17 @@ export default function ProductUploadPage() {
           <CardContent className="space-y-4 p-6">
             <div className="flex items-center gap-2">
               <Sparkles className="h-4 w-4 text-primary" />
-              <span className="font-semibold">AI Analysis</span>
+              <span className="font-semibold">AI 分析</span>
               <Badge
                 variant="secondary"
                 className="bg-emerald-500/10 text-emerald-500"
               >
-                Complete
+                完成
               </Badge>
             </div>
 
             <p className="text-xs text-muted-foreground">
-              AI-detected information. Click any field to edit.
+              AI 识别的信息。点击任何字段可编辑。
             </p>
 
             <div className="space-y-3">
@@ -172,7 +171,7 @@ export default function ProductUploadPage() {
               <div className="flex items-center justify-between rounded-lg bg-zinc-900/50 px-4 py-3">
                 <div>
                   <p className="text-xs text-muted-foreground">
-                    Product Category
+                    产品类别
                   </p>
                   <p className="mt-0.5 text-sm font-medium">
                     {MOCK_ANALYSIS.category}
@@ -184,7 +183,7 @@ export default function ProductUploadPage() {
               {/* Product Name */}
               <div className="flex items-center justify-between rounded-lg bg-zinc-900/50 px-4 py-3">
                 <div>
-                  <p className="text-xs text-muted-foreground">Product Name</p>
+                  <p className="text-xs text-muted-foreground">产品名称</p>
                   <Input
                     defaultValue={MOCK_ANALYSIS.productName}
                     className="mt-0.5 h-7 border-none bg-transparent p-0 text-sm font-medium shadow-none focus-visible:ring-0"
@@ -196,7 +195,7 @@ export default function ProductUploadPage() {
               {/* Selling Points */}
               <div className="rounded-lg bg-zinc-900/50 px-4 py-3">
                 <p className="text-xs text-muted-foreground">
-                  Key Selling Points
+                  核心卖点
                 </p>
                 <div className="mt-2 flex flex-wrap gap-2">
                   {MOCK_ANALYSIS.sellingPoints.map((point) => (
@@ -213,7 +212,7 @@ export default function ProductUploadPage() {
                     variant="outline"
                     className="cursor-pointer border-dashed text-muted-foreground hover:text-foreground"
                   >
-                    + Add point
+                    + 添加卖点
                   </Badge>
                 </div>
               </div>
@@ -222,7 +221,7 @@ export default function ProductUploadPage() {
               <div className="flex items-center justify-between rounded-lg bg-zinc-900/50 px-4 py-3">
                 <div>
                   <p className="text-xs text-muted-foreground">
-                    Target Audience
+                    目标受众
                   </p>
                   <p className="mt-0.5 text-sm font-medium">
                     {MOCK_ANALYSIS.targetAudience}
@@ -237,7 +236,7 @@ export default function ProductUploadPage() {
 
       <WizardActions
         nextHref="/projects/new/step/settings"
-        nextLabel="Next: Ad Settings"
+        nextLabel="下一步：广告设置"
         nextDisabled={!analyzed}
       />
     </div>
