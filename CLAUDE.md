@@ -1,3 +1,5 @@
+@AGENTS.md
+
 # VideoPro
 
 Video processing SaaS platform built with Next.js + TypeScript.

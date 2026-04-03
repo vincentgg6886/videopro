@@ -1,0 +1,40 @@
+import { Play } from "lucide-react"
+import type { Shot } from "./shot-list-panel"
+import { cn } from "@/lib/utils"
+
+interface VideoPreviewPanelProps {
+  shot: Shot
+}
+
+export function VideoPreviewPanel({ shot }: VideoPreviewPanelProps) {
+  return (
+    <div className="flex flex-1 flex-col items-center justify-center bg-background p-6">
+      {/* Video player */}
+      <div className="relative w-full max-w-[320px]">
+        <div
+          className={cn(
+            "flex aspect-[9/16] items-center justify-center overflow-hidden rounded-xl border border-zinc-800 bg-gradient-to-br",
+            shot.thumbnailGradient
+          )}
+        >
+          <div className="flex flex-col items-center gap-3">
+            <div className="flex h-16 w-16 items-center justify-center rounded-full bg-white/10 backdrop-blur">
+              <Play className="h-7 w-7 text-white" />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Shot info bar */}
+      <div className="mt-3 flex items-center gap-3 text-xs text-muted-foreground">
+        <span>
+          Shot {shot.id} of 5
+        </span>
+        <span className="text-zinc-700">|</span>
+        <span>{shot.type}</span>
+        <span className="text-zinc-700">|</span>
+        <span>{shot.duration}</span>
+      </div>
+    </div>
+  )
+}
