@@ -1,11 +1,5 @@
 import type { Metadata } from "next"
-import { Inter } from "next/font/google"
 import "./globals.css"
-
-const inter = Inter({
-  variable: "--font-inter",
-  subsets: ["latin"],
-})
 
 export const metadata: Metadata = {
   title: "VideoPro — AI 视频广告生成平台",
@@ -19,8 +13,8 @@ export default function RootLayout({
   children: React.ReactNode
 }>) {
   return (
-    <html lang="zh-CN" className={`${inter.variable} dark`}>
-      <body className="min-h-screen bg-background text-foreground antialiased">
+    <html lang="zh-CN" className="dark">
+      <body className="min-h-screen bg-background font-sans text-foreground antialiased">
         {children}
       </body>
     </html>

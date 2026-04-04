@@ -1,6 +1,8 @@
 "use client"
 
-import { useState } from "react"
+import { useEffect, useState } from "react"
+import { useParams } from "next/navigation"
+import Link from "next/link"
 import {
   Download,
   FileText,
@@ -8,9 +10,9 @@ import {
   Film,
   Users,
   Package,
-  Check,
   Loader2,
   Play,
+  AlertCircle,
 } from "lucide-react"
 import { Card, CardContent } from "@/components/ui/card"
 import { Label } from "@/components/ui/label"
@@ -26,38 +28,95 @@ import {
 import { cn } from "@/lib/utils"
 
 const ADDITIONAL_ASSETS = [
-  { id: "storyboard", label: "分镜脚本 (PDF)", size: "0.5 MB", icon: FileText, checked: true },
-  { id: "cover", label: "视频封面 (PNG)", size: "1.2 MB", icon: ImageIcon, checked: true },
-  { id: "stills", label: "所有镜头静帧 (PNG, 5 张)", size: "4.8 MB", icon: Film, checked: true },
-  { id: "character", label: "人物素材包 (PNG)", size: "3.2 MB", icon: Users, checked: false },
-  { id: "product", label: "产品素材 (PNG)", size: "2.1 MB", icon: Package, checked: false },
+  { id: "storyboard", label: "分镜脚本 (PDF)", icon: FileText },
+  { id: "cover", label: "视频封面 (PNG)", icon: ImageIcon },
+  { id: "stills", label: "所有镜头静帧 (PNG)", icon: Film },
+  { id: "character", label: "人物素材包 (PNG)", icon: Users },
+  { id: "product", label: "产品素材 (PNG)", icon: Package },
 ]
 
+interface ShotData {
+  id: string
+  order: number
+  shotType: string
+  description: string
+  voiceover: string | null
+  duration: number
+  transition: string
+}
+
+interface ProjectData {
+  id: string
+  name: string
+  duration: number
+  aspectRatio: string
+  status: string
+  scripts: {
+    id: string
+    shots: ShotData[]
+  }[]
+}
+
 export default function ExportPage() {
+  const params = useParams()
+  const projectId = params.id as string
+
+  const [project, setProject] = useState<ProjectData | null>(null)
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState("")
   const [resolution, setResolution] = useState("1080p")
-  const [exporting, setExporting] = useState(false)
-  const [exported, setExported] = useState(false)
-  const [checkedAssets, setCheckedAssets] = useState<Record<string, boolean>>(
-    Object.fromEntries(ADDITIONAL_ASSETS.map((a) => [a.id, a.checked]))
-  )
+
+  useEffect(() => {
+    async function fetchProject() {
+      try {
+        const res = await fetch(`/api/projects/${projectId}`)
+        if (!res.ok) throw new Error("加载失败")
+        const { data } = await res.json()
+        setProject(data)
+      } catch (err) {
+        setError(err instanceof Error ? err.message : "加载失败")
+      } finally {
+        setLoading(false)
+      }
+    }
+    fetchProject()
+  }, [projectId])
 
   function handleExport() {
-    setExporting(true)
-    setTimeout(() => {
-      setExporting(false)
-      setExported(true)
-    }, 3000)
+    alert("视频导出功能开发中，请等待视频生成 API 接入后使用")
   }
 
-  function toggleAsset(id: string) {
-    setCheckedAssets((prev) => ({ ...prev, [id]: !prev[id] }))
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center py-24">
+        <Loader2 className="h-8 w-8 animate-spin text-primary" />
+        <span className="ml-3 text-muted-foreground">加载项目数据...</span>
+      </div>
+    )
   }
+
+  if (error || !project) {
+    return (
+      <div className="py-24 text-center">
+        <p className="text-red-400">{error || "项目不存在"}</p>
+        <Button asChild className="mt-4" variant="ghost">
+          <Link href="/dashboard">返回工作台</Link>
+        </Button>
+      </div>
+    )
+  }
+
+  const shotCount = project.scripts?.[0]?.shots?.length ?? 0
+  const totalDuration = project.scripts?.[0]?.shots?.reduce(
+    (sum, s) => sum + s.duration,
+    0
+  ) ?? project.duration
 
   return (
     <>
       <h1 className="text-2xl font-bold">导出视频</h1>
       <p className="mt-1 text-sm text-muted-foreground">
-        XX 亮白精华 — 电梯广告 15s
+        {project.name} {totalDuration}s
       </p>
 
       <div className="mt-6 grid grid-cols-2 gap-6">
@@ -79,17 +138,18 @@ export default function ExportPage() {
                   <div className="h-full w-1/3 rounded-full bg-primary" />
                 </div>
                 <span className="font-mono text-[10px] text-zinc-500">
-                  00:05 / 00:15
+                  00:00 / {String(Math.floor(totalDuration / 60)).padStart(2, "0")}:
+                  {String(totalDuration % 60).padStart(2, "0")}
                 </span>
               </div>
             </CardContent>
           </Card>
           <div className="mt-2 flex items-center justify-center gap-3 text-xs text-muted-foreground">
-            <span>5 个镜头</span>
+            <span>{shotCount} 个镜头</span>
             <span>&middot;</span>
-            <span>15.0s</span>
+            <span>{totalDuration}.0s</span>
             <span>&middot;</span>
-            <span>9:16</span>
+            <span>{project.aspectRatio}</span>
             <span>&middot;</span>
             <span>1080p</span>
           </div>
@@ -164,43 +224,20 @@ export default function ExportPage() {
               </div>
 
               {/* Export button */}
-              {!exported ? (
-                <Button
-                  className="w-full bg-gradient-to-r from-indigo-500 to-violet-500"
-                  onClick={handleExport}
-                  disabled={exporting}
-                >
-                  {exporting ? (
-                    <>
-                      <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                      渲染中... 67%
-                    </>
-                  ) : (
-                    <>
-                      <Download className="mr-2 h-4 w-4" />
-                      导出视频
-                    </>
-                  )}
-                </Button>
-              ) : (
-                <div className="space-y-3">
-                  <div className="flex items-center gap-2 rounded-lg border border-emerald-500/30 bg-emerald-500/5 px-4 py-3">
-                    <Check className="h-4 w-4 text-emerald-500" />
-                    <div>
-                      <p className="text-sm font-medium text-emerald-400">
-                        视频导出成功！
-                      </p>
-                      <p className="text-xs text-muted-foreground">
-                        video-xx-serum-elevator-15s.mp4 &middot; 24.3 MB
-                      </p>
-                    </div>
-                  </div>
-                  <Button className="w-full bg-emerald-600 hover:bg-emerald-700">
-                    <Download className="mr-2 h-4 w-4" />
-                    下载视频
-                  </Button>
-                </div>
-              )}
+              <Button
+                className="w-full bg-gradient-to-r from-indigo-500 to-violet-500"
+                onClick={handleExport}
+              >
+                <Download className="mr-2 h-4 w-4" />
+                导出视频
+              </Button>
+
+              <div className="flex items-center gap-2 rounded-lg border border-amber-500/30 bg-amber-500/5 px-4 py-3">
+                <AlertCircle className="h-4 w-4 shrink-0 text-amber-500" />
+                <p className="text-xs text-amber-400">
+                  视频导出功能开发中，请等待视频生成 API 接入后使用
+                </p>
+              </div>
             </CardContent>
           </Card>
 
@@ -209,27 +246,30 @@ export default function ExportPage() {
             <CardContent className="space-y-3 p-6">
               <h3 className="font-semibold">附加下载</h3>
 
+              <div className="flex items-center gap-2 rounded-lg border border-zinc-700/50 bg-zinc-800/30 px-4 py-3">
+                <AlertCircle className="h-4 w-4 shrink-0 text-zinc-500" />
+                <p className="text-xs text-zinc-400">
+                  素材下载功能开发中，敬请期待
+                </p>
+              </div>
+
               {ADDITIONAL_ASSETS.map((asset) => (
                 <label
                   key={asset.id}
-                  className="flex cursor-pointer items-center gap-3 rounded-lg px-2 py-1.5 hover:bg-zinc-800/50"
+                  className="flex items-center gap-3 rounded-lg px-2 py-1.5 opacity-50"
                 >
                   <input
                     type="checkbox"
-                    checked={checkedAssets[asset.id]}
-                    onChange={() => toggleAsset(asset.id)}
+                    disabled
                     className="h-4 w-4 rounded accent-indigo-500"
                   />
                   <asset.icon className="h-4 w-4 text-zinc-500" />
                   <span className="flex-1 text-sm">{asset.label}</span>
-                  <span className="text-xs text-zinc-500">{asset.size}</span>
-                  <Button variant="ghost" size="icon" className="h-7 w-7">
-                    <Download className="h-3.5 w-3.5" />
-                  </Button>
+                  <span className="text-xs text-zinc-500">开发中</span>
                 </label>
               ))}
 
-              <Button variant="secondary" className="mt-2 w-full text-sm">
+              <Button variant="secondary" className="mt-2 w-full text-sm" disabled>
                 下载选中项
               </Button>
             </CardContent>

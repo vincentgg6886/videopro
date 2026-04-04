@@ -26,7 +26,8 @@ const createProjectBodySchema = z.object({
 
 export async function POST(req: NextRequest) {
   const session = await auth()
-  if (!session?.user?.id) {
+  const userId = session?.user?.id
+  if (!userId) {
     return NextResponse.json({ error: "未授权" }, { status: 401 })
   }
 
@@ -101,7 +102,7 @@ export async function POST(req: NextRequest) {
     const result = await db.$transaction(async (tx) => {
       const project = await tx.project.create({
         data: {
-          userId: session.user.id,
+          userId,
           name: productName || "未命名项目",
           status: "COMPLETED",
           adScene,

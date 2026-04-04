@@ -1,13 +1,13 @@
 "use client"
 
-import { useState } from "react"
+import { useRef, useState } from "react"
 import {
   Upload,
   X,
   Sparkles,
   Pencil,
-  ImageIcon,
   Loader2,
+  AlertCircle,
 } from "lucide-react"
 import { Card, CardContent } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
@@ -15,62 +15,97 @@ import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { WizardStepper } from "@/components/features/wizard/wizard-stepper"
 import { WizardActions } from "@/components/features/wizard/wizard-actions"
-import { cn } from "@/lib/utils"
 import { useWizardStore } from "@/stores/wizard-store"
 
 interface UploadedImage {
   id: string
   name: string
-  color: string
-}
-
-const MOCK_ANALYSIS = {
-  category: "Skincare / Serum",
-  productName: "XX Brightening Serum",
-  sellingPoints: [
-    "Niacinamide + Vitamin C",
-    "28-Day Visible Brightening",
-    "Dermatologist Tested",
-  ],
-  targetAudience: "Women 25-35, concerned about dull skin",
+  file: File
+  previewUrl: string
 }
 
 export default function ProductUploadPage() {
   const [images, setImages] = useState<UploadedImage[]>([])
   const [analyzing, setAnalyzing] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+  const fileInputRef = useRef<HTMLInputElement>(null)
 
   const { analyzed, productCategory, productName, sellingPoints, targetAudience, setProduct } = useWizardStore()
 
-  function handleUpload() {
-    const newImage: UploadedImage = {
-      id: String(Date.now()),
-      name: `product-${images.length + 1}.jpg`,
-      color: ["from-violet-800", "from-rose-800", "from-amber-800"][
-        images.length % 3
-      ],
-    }
-    setImages((prev) => [...prev, newImage])
+  function openFilePicker() {
+    fileInputRef.current?.click()
+  }
 
-    if (!analyzed) {
+  async function handleFilesSelected(e: React.ChangeEvent<HTMLInputElement>) {
+    const files = e.target.files
+    if (!files || files.length === 0) return
+
+    setError(null)
+
+    const newImages: UploadedImage[] = []
+    const remaining = 5 - images.length
+
+    for (let i = 0; i < Math.min(files.length, remaining); i++) {
+      const file = files[i]
+      newImages.push({
+        id: `${Date.now()}-${i}`,
+        name: file.name,
+        file,
+        previewUrl: URL.createObjectURL(file),
+      })
+    }
+
+    const updatedImages = [...images, ...newImages]
+    setImages(updatedImages)
+
+    // Reset file input so the same file can be selected again
+    e.target.value = ""
+
+    // Trigger AI analysis on first upload
+    if (!analyzed && !analyzing && newImages.length > 0) {
       setAnalyzing(true)
-      setTimeout(() => {
-        setAnalyzing(false)
+      try {
+        const formData = new FormData()
+        formData.append("image", newImages[0].file)
+
+        const res = await fetch("/api/ai/analyze-product", {
+          method: "POST",
+          body: formData,
+        })
+
+        if (!res.ok) {
+          throw new Error(`分析失败 (${res.status})`)
+        }
+
+        const { data } = await res.json()
+
         setProduct({
-          productCategory: MOCK_ANALYSIS.category,
-          productName: MOCK_ANALYSIS.productName,
-          sellingPoints: MOCK_ANALYSIS.sellingPoints,
-          targetAudience: MOCK_ANALYSIS.targetAudience,
+          productCategory: data.category,
+          productName: data.productName,
+          sellingPoints: data.sellingPoints,
+          targetAudience: data.targetAudience,
           analyzed: true,
         })
-      }, 2000)
+      } catch (err) {
+        const message = err instanceof Error ? err.message : "AI 分析失败，请手动填写产品信息"
+        setError(message)
+      } finally {
+        setAnalyzing(false)
+      }
     }
   }
 
   function removeImage(id: string) {
+    const removed = images.find((img) => img.id === id)
+    if (removed) {
+      URL.revokeObjectURL(removed.previewUrl)
+    }
+
     const remaining = images.filter((img) => img.id !== id)
     setImages(remaining)
     if (remaining.length === 0) {
       setProduct({ analyzed: false })
+      setError(null)
     }
   }
 
@@ -83,9 +118,19 @@ export default function ProductUploadPage() {
         上传 1-5 张产品照片。不用担心画质，手机随手拍也可以。
       </p>
 
+      {/* Hidden file input */}
+      <input
+        ref={fileInputRef}
+        type="file"
+        accept="image/*"
+        multiple
+        className="hidden"
+        onChange={handleFilesSelected}
+      />
+
       {/* Upload area */}
       <div
-        onClick={handleUpload}
+        onClick={openFilePicker}
         className="mt-6 flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-zinc-700 bg-card py-12 transition-colors hover:border-zinc-500"
       >
         <Upload className="h-12 w-12 text-zinc-500" />
@@ -93,7 +138,7 @@ export default function ProductUploadPage() {
           拖拽产品照片到这里
         </p>
         <p className="mt-1 text-xs text-zinc-500">或</p>
-        <Button variant="default" size="sm" className="mt-2">
+        <Button variant="default" size="sm" className="mt-2" type="button">
           选择文件
         </Button>
         <p className="mt-3 text-xs text-zinc-500">
@@ -106,14 +151,11 @@ export default function ProductUploadPage() {
         <div className="mt-4 flex items-center gap-3">
           {images.map((img) => (
             <div key={img.id} className="group relative">
-              <div
-                className={cn(
-                  "flex h-24 w-24 items-center justify-center rounded-lg bg-gradient-to-br to-zinc-900",
-                  img.color
-                )}
-              >
-                <ImageIcon className="h-8 w-8 text-white/30" />
-              </div>
+              <img
+                src={img.previewUrl}
+                alt={img.name}
+                className="h-24 w-24 rounded-lg object-cover"
+              />
               <button
                 onClick={() => removeImage(img.id)}
                 className="absolute -right-1.5 -top-1.5 hidden h-5 w-5 items-center justify-center rounded-full bg-red-500 text-white group-hover:flex"
@@ -124,7 +166,7 @@ export default function ProductUploadPage() {
           ))}
           {images.length < 5 && (
             <button
-              onClick={handleUpload}
+              onClick={openFilePicker}
               className="flex h-24 w-24 items-center justify-center rounded-lg border border-dashed border-zinc-700 text-zinc-500 transition-colors hover:border-zinc-500 hover:text-zinc-300"
             >
               <Upload className="h-6 w-6" />
@@ -136,7 +178,22 @@ export default function ProductUploadPage() {
         </div>
       )}
 
-      {/* AI Analysis */}
+      {/* Error message */}
+      {error && (
+        <Card className="mt-6 border-red-500/50">
+          <CardContent className="flex items-center gap-3 p-5">
+            <AlertCircle className="h-5 w-5 shrink-0 text-red-500" />
+            <div>
+              <p className="font-medium text-red-500">分析失败</p>
+              <p className="mt-0.5 text-sm text-muted-foreground">
+                {error}。请手动填写产品信息或重新上传图片重试。
+              </p>
+            </div>
+          </CardContent>
+        </Card>
+      )}
+
+      {/* AI Analysis - loading */}
       {analyzing && (
         <Card className="mt-6">
           <CardContent className="flex items-center gap-3 p-5">
@@ -156,6 +213,7 @@ export default function ProductUploadPage() {
         </Card>
       )}
 
+      {/* AI Analysis - results */}
       {analyzed && (
         <Card className="mt-6">
           <CardContent className="space-y-4 p-6">

@@ -44,8 +44,14 @@ export default function RegisterPage() {
     })
 
     if (!res.ok) {
-      const data = await res.json()
-      setError(data.error || "注册失败")
+      let errorMsg = "注册失败"
+      try {
+        const data = await res.json()
+        errorMsg = data.error || errorMsg
+      } catch {
+        // Response body may not be JSON
+      }
+      setError(errorMsg)
       setLoading(false)
       return
     }

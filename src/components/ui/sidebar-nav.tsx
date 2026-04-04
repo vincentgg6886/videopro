@@ -21,12 +21,13 @@ const NAV_ITEMS = [
   { href: "/settings", label: "设置", icon: Settings },
 ]
 
-interface SidebarNavProps {
+type SidebarNavProps = {
   userName?: string
   userEmail?: string
+  projectCount?: number
 }
 
-export function SidebarNav({ userName = "用户", userEmail = "" }: SidebarNavProps) {
+export function SidebarNav({ userName = "用户", userEmail = "", projectCount = 0 }: SidebarNavProps) {
   const pathname = usePathname()
 
   return (
@@ -65,10 +66,10 @@ export function SidebarNav({ userName = "用户", userEmail = "" }: SidebarNavPr
       {/* Usage */}
       <div className="border-t border-border px-4 py-3">
         <div className="mb-1 flex items-center justify-between text-xs text-muted-foreground">
-          <span>12 / 50 条视频</span>
+          <span>{projectCount} / 50 条视频</span>
           <span>本月</span>
         </div>
-        <Progress value={24} className="h-1.5" />
+        <Progress value={Math.min((projectCount / 50) * 100, 100)} className="h-1.5" />
       </div>
 
       {/* User */}
