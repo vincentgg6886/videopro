@@ -4,11 +4,13 @@ import {
   SCRIPT_GENERATION_PROMPT,
 } from "@/server/knowhow/elevator-ad"
 
-const apiKey = process.env.GOOGLE_API_KEY
-if (!apiKey) {
-  throw new Error("GOOGLE_API_KEY environment variable is not set")
+function getGenAI() {
+  const apiKey = process.env.GOOGLE_API_KEY
+  if (!apiKey) {
+    throw new Error("GOOGLE_API_KEY 环境变量未设置")
+  }
+  return new GoogleGenAI({ apiKey })
 }
-const genai = new GoogleGenAI({ apiKey })
 
 export interface ProductBrief {
   category: string
@@ -47,6 +49,7 @@ export async function analyzeProduct(
   imageBase64: string,
   mimeType: string
 ): Promise<ProductBrief> {
+  const genai = getGenAI()
   const response = await genai.models.generateContent({
     model: "gemini-2.0-flash",
     contents: [
@@ -124,6 +127,7 @@ ${adParams.promoText ? `- 促销信息：${adParams.promoText}` : ""}
 
 请生成分镜头脚本。`
 
+  const genai = getGenAI()
   const response = await genai.models.generateContent({
     model: "gemini-2.0-flash",
     contents: [
