@@ -51,7 +51,7 @@ export async function analyzeProduct(
 ): Promise<ProductBrief> {
   const genai = getGenAI()
   const response = await genai.models.generateContent({
-    model: "gemini-2.0-flash",
+    model: "gemini-2.5-flash",
     contents: [
       {
         role: "user",
@@ -129,7 +129,7 @@ ${adParams.promoText ? `- 促销信息：${adParams.promoText}` : ""}
 
   const genai = getGenAI()
   const response = await genai.models.generateContent({
-    model: "gemini-2.0-flash",
+    model: "gemini-2.5-flash",
     contents: [
       {
         role: "user",
@@ -166,4 +166,59 @@ ${adParams.promoText ? `- 促销信息：${adParams.promoText}` : ""}
   }
 
   return parsed as ScriptResult
+}
+
+export interface GeneratedImage {
+  base64: string
+  mimeType: string
+}
+
+export async function generateCharacterImage(
+  characterDescription: string,
+  viewType: string
+): Promise<GeneratedImage> {
+  const viewPrompts: Record<string, string> = {
+    "正面": "front view portrait, looking directly at camera",
+    "3/4 侧面": "three-quarter view portrait, slightly turned to the side",
+    "全身正面": "full body front view, standing pose, head to toe",
+    "全身侧面": "full body side profile view, standing pose, head to toe",
+  }
+
+  const viewDesc = viewPrompts[viewType] || "portrait photo"
+
+  const prompt = `Generate a photorealistic advertising model portrait.
+Character: ${characterDescription}
+View: ${viewDesc}
+Style: Professional advertising photo, studio lighting, clean background, high quality, commercial photography look. The person should look natural and approachable, suitable for a TV commercial advertisement.
+Important: Generate ONLY the image, no text overlay.`
+
+  const genai = getGenAI()
+  const response = await genai.models.generateContent({
+    model: "gemini-3-pro-image-preview",
+    contents: [{ role: "user", parts: [{ text: prompt }] }],
+    config: {
+      responseModalities: ["TEXT", "IMAGE"],
+    },
+  })
+
+  const candidates = response.candidates
+  if (!candidates || candidates.length === 0) {
+    throw new Error("Gemini returned no candidates for image generation")
+  }
+
+  const parts = candidates[0].content?.parts
+  if (!parts) {
+    throw new Error("Gemini returned no parts in response")
+  }
+
+  for (const part of parts) {
+    if (part.inlineData?.data) {
+      return {
+        base64: part.inlineData.data,
+        mimeType: part.inlineData.mimeType || "image/png",
+      }
+    }
+  }
+
+  throw new Error("Gemini returned no image data in response")
 }

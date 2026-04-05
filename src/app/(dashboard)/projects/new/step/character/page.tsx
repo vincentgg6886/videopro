@@ -1,7 +1,7 @@
 "use client"
 
 import { useState } from "react"
-import { RefreshCw, User, Loader2 } from "lucide-react"
+import { RefreshCw, User, ImageOff, Loader2 } from "lucide-react"
 import { Card, CardContent } from "@/components/ui/card"
 import { Textarea } from "@/components/ui/textarea"
 import { Badge } from "@/components/ui/badge"
@@ -17,28 +17,32 @@ const AI_CHARACTERS = [
     name: "年轻职场女性",
     details: "年龄：25-30 · 自信、自然美",
     bestFor: "面向年轻女性的护肤品",
-    gradient: "from-violet-800/50 to-indigo-900/50",
+    emoji: "👩‍💼",
+    desc: "A confident 25-30 year old professional Chinese woman with natural beauty, shoulder-length black hair, wearing a smart casual blouse, warm and approachable smile",
   },
   {
     id: "2",
     name: "优雅成熟女性",
     details: "年龄：35-40 · 精致、温暖微笑",
     bestFor: "高端护肤、抗衰老",
-    gradient: "from-rose-800/50 to-pink-900/50",
+    emoji: "👩‍🦰",
+    desc: "An elegant 35-40 year old sophisticated Chinese woman with a warm smile, styled hair, wearing a premium silk blouse, graceful and refined appearance",
   },
   {
     id: "3",
     name: "清新大学生",
     details: "年龄：20-24 · 活力、青春光彩",
     bestFor: "平价护肤、学生群体",
-    gradient: "from-cyan-800/50 to-teal-900/50",
+    emoji: "👧",
+    desc: "A fresh-faced 20-24 year old Chinese college student girl with youthful glow, ponytail hair, wearing a casual sweater, energetic and cheerful expression",
   },
   {
     id: "4",
     name: "美妆博主",
     details: "年龄：28-32 · 时尚、表现力强",
     bestFor: "社交媒体风格广告",
-    gradient: "from-amber-800/50 to-orange-900/50",
+    emoji: "💄",
+    desc: "A trendy 28-32 year old Chinese beauty influencer with expressive features, fashionable makeup, styled hair, wearing a stylish outfit, confident and camera-ready",
   },
 ]
 
@@ -48,7 +52,12 @@ const QUICK_TAGS = {
   style: ["职业", "休闲", "运动", "优雅"],
 }
 
-const PREVIEW_SLOTS = ["正面", "3/4 侧面", "全身正面", "全身侧面"]
+const VIEW_TYPES = ["正面", "3/4 侧面", "全身正面", "全身侧面"]
+
+type PreviewImage = {
+  base64: string
+  mimeType: string
+} | null
 
 export default function CharacterPage() {
   const store = useWizardStore()
@@ -59,7 +68,10 @@ export default function CharacterPage() {
     gender: "女性",
     age: "20s",
   })
-  const [generating, setGenerating] = useState(false)
+  const [previews, setPreviews] = useState<PreviewImage[]>([null, null, null, null])
+  const [generatingIdx, setGeneratingIdx] = useState<number | null>(null)
+  const [generatingAll, setGeneratingAll] = useState(false)
+  const [error, setError] = useState<string | null>(null)
 
   function updateMode(value: "ai" | "custom") {
     setMode(value)
@@ -69,6 +81,9 @@ export default function CharacterPage() {
   function updateSelectedChar(id: string) {
     setSelectedChar(id)
     store.setCharacter({ selectedCharId: id })
+    // Reset previews when character changes
+    setPreviews([null, null, null, null])
+    setError(null)
   }
 
   function toggleTag(category: string, value: string) {
@@ -78,10 +93,98 @@ export default function CharacterPage() {
     }))
   }
 
-  function handleGeneratePreview() {
-    setGenerating(true)
-    setTimeout(() => setGenerating(false), 2000)
+  function getCharacterDescription(): string {
+    if (mode === "ai" && selectedChar) {
+      const char = AI_CHARACTERS.find((c) => c.id === selectedChar)
+      return char?.desc || ""
+    }
+    return store.characterDesc || ""
   }
+
+  async function generateSinglePreview(index: number) {
+    const desc = getCharacterDescription()
+    if (!desc) {
+      setError("请先选择人物形象或输入描述")
+      return
+    }
+
+    setGeneratingIdx(index)
+    setError(null)
+
+    try {
+      const res = await fetch("/api/ai/generate-character", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          description: desc,
+          viewType: VIEW_TYPES[index],
+        }),
+      })
+
+      if (!res.ok) {
+        const data = await res.json()
+        throw new Error(data.error || "生成失败")
+      }
+
+      const { data } = await res.json()
+      setPreviews((prev) => {
+        const next = [...prev]
+        next[index] = { base64: data.base64, mimeType: data.mimeType }
+        return next
+      })
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "人物图像生成失败")
+    } finally {
+      setGeneratingIdx(null)
+    }
+  }
+
+  async function generateAllPreviews() {
+    const desc = getCharacterDescription()
+    if (!desc) {
+      setError("请先选择人物形象或输入描述")
+      return
+    }
+
+    setGeneratingAll(true)
+    setError(null)
+    setPreviews([null, null, null, null])
+
+    for (let i = 0; i < VIEW_TYPES.length; i++) {
+      setGeneratingIdx(i)
+      try {
+        const res = await fetch("/api/ai/generate-character", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            description: desc,
+            viewType: VIEW_TYPES[i],
+          }),
+        })
+
+        if (!res.ok) {
+          const data = await res.json()
+          throw new Error(data.error || `生成${VIEW_TYPES[i]}失败`)
+        }
+
+        const { data } = await res.json()
+        setPreviews((prev) => {
+          const next = [...prev]
+          next[i] = { base64: data.base64, mimeType: data.mimeType }
+          return next
+        })
+      } catch (err) {
+        setError(err instanceof Error ? err.message : "人物图像生成失败")
+        break
+      }
+    }
+
+    setGeneratingIdx(null)
+    setGeneratingAll(false)
+  }
+
+  const selectedCharData = AI_CHARACTERS.find((c) => c.id === selectedChar)
+  const showPreview = (mode === "ai" && selectedChar) || (mode === "custom" && store.characterDesc)
 
   return (
     <div className="mx-auto max-w-3xl">
@@ -130,46 +233,39 @@ export default function CharacterPage() {
                 key={char.id}
                 onClick={() => updateSelectedChar(char.id)}
                 className={cn(
-                  "cursor-pointer overflow-hidden transition-colors",
+                  "cursor-pointer transition-colors",
                   selectedChar === char.id
                     ? "border-primary bg-primary/5"
-                    : ""
+                    : "hover:border-zinc-600"
                 )}
               >
-                <div
-                  className={cn(
-                    "flex h-36 items-center justify-center bg-gradient-to-br",
-                    char.gradient
-                  )}
-                >
-                  <User className="h-16 w-16 text-white/20" />
-                </div>
-                <CardContent className="p-4">
-                  <div className="flex items-center gap-2">
-                    <div
-                      className={cn(
-                        "h-4 w-4 rounded-full border-2",
-                        selectedChar === char.id
-                          ? "border-primary bg-primary"
-                          : "border-zinc-600"
-                      )}
-                    />
-                    <p className="text-sm font-semibold">{char.name}</p>
+                <CardContent className="flex items-start gap-3 p-4">
+                  <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-zinc-800 text-2xl">
+                    {char.emoji}
                   </div>
-                  <p className="mt-1 pl-6 text-xs text-muted-foreground">
-                    {char.details}
-                  </p>
-                  <p className="mt-0.5 pl-6 text-xs italic text-zinc-500">
-                    适合：{char.bestFor}
-                  </p>
+                  <div className="flex-1">
+                    <div className="flex items-center gap-2">
+                      <div
+                        className={cn(
+                          "h-4 w-4 shrink-0 rounded-full border-2",
+                          selectedChar === char.id
+                            ? "border-primary bg-primary"
+                            : "border-zinc-600"
+                        )}
+                      />
+                      <p className="text-sm font-semibold">{char.name}</p>
+                    </div>
+                    <p className="mt-1 pl-6 text-xs text-muted-foreground">
+                      {char.details}
+                    </p>
+                    <p className="mt-0.5 pl-6 text-xs italic text-zinc-500">
+                      适合：{char.bestFor}
+                    </p>
+                  </div>
                 </CardContent>
               </Card>
             ))}
           </div>
-          <Button variant="ghost" className="mt-3 text-sm" size="sm">
-            <RefreshCw className="mr-2 h-3.5 w-3.5" />
-            重新推荐
-          </Button>
         </>
       )}
 
@@ -177,7 +273,7 @@ export default function CharacterPage() {
       {mode === "custom" && (
         <>
           <Textarea
-            className="mt-4 h-40"
+            className="mt-4 h-32"
             placeholder='描述你想要的广告人物形象。例如：一位 28 岁的职场女性，齐肩黑发，温暖微笑，穿着白色衬衫。她应该看起来自信且亲切，像是朋友在推荐产品。'
             value={store.characterDesc}
             onChange={(e) => store.setCharacter({ characterDesc: e.target.value })}
@@ -208,55 +304,70 @@ export default function CharacterPage() {
               </div>
             ))}
           </div>
-          <Button
-            onClick={handleGeneratePreview}
-            className="mt-4 w-full"
-            disabled={generating}
-          >
-            {generating ? (
-              <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-            ) : null}
-            {generating ? "生成中..." : "生成人物预览"}
-          </Button>
         </>
       )}
 
       {/* Character Preview */}
-      {(mode === "ai" && selectedChar) && (
+      {showPreview && (
         <Card className="mt-6">
           <CardContent className="p-5">
             <div className="flex items-center justify-between">
-              <h3 className="text-sm font-semibold">人物预览</h3>
-              <Button variant="ghost" size="sm">
-                <RefreshCw className="mr-1.5 h-3.5 w-3.5" />
-                重新生成
+              <div className="flex items-center gap-2">
+                <h3 className="text-sm font-semibold">人物预览</h3>
+                {mode === "ai" && selectedCharData && (
+                  <Badge variant="secondary" className="bg-primary/10 text-primary">
+                    {selectedCharData.name}
+                  </Badge>
+                )}
+              </div>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={generateAllPreviews}
+                disabled={generatingAll}
+              >
+                {generatingAll ? (
+                  <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" />
+                ) : (
+                  <RefreshCw className="mr-1.5 h-3.5 w-3.5" />
+                )}
+                {generatingAll ? "生成中..." : "生成预览"}
               </Button>
             </div>
+
+            {error && (
+              <p className="mt-2 text-xs text-red-400">{error}</p>
+            )}
+
             <div className="mt-3 grid grid-cols-4 gap-3">
-              {PREVIEW_SLOTS.map((slot, i) => (
+              {VIEW_TYPES.map((slot, i) => (
                 <div key={slot} className="text-center">
                   <div
-                    className={cn(
-                      "flex h-32 items-center justify-center rounded-lg",
-                      i < 2
-                        ? "bg-gradient-to-br from-violet-900/30 to-indigo-900/30"
-                        : "animate-pulse bg-zinc-800"
-                    )}
+                    className="relative flex h-28 cursor-pointer items-center justify-center overflow-hidden rounded-lg bg-zinc-800/60 transition-colors hover:bg-zinc-800"
+                    onClick={() => !generatingAll && generateSinglePreview(i)}
                   >
-                    {i < 2 ? (
-                      <User className="h-10 w-10 text-white/20" />
+                    {generatingIdx === i ? (
+                      <Loader2 className="h-6 w-6 animate-spin text-primary" />
+                    ) : previews[i] ? (
+                      <img
+                        src={`data:${previews[i]!.mimeType};base64,${previews[i]!.base64}`}
+                        alt={slot}
+                        className="h-full w-full object-cover"
+                      />
                     ) : (
-                      <Loader2 className="h-6 w-6 animate-spin text-zinc-600" />
+                      <div className="flex flex-col items-center gap-1">
+                        <ImageOff className="h-5 w-5 text-zinc-600" />
+                        <span className="text-[10px] text-zinc-600">点击生成</span>
+                      </div>
                     )}
                   </div>
-                  <p className="mt-1.5 text-xs text-muted-foreground">
-                    {slot}
-                  </p>
+                  <p className="mt-1.5 text-xs text-muted-foreground">{slot}</p>
                 </div>
               ))}
             </div>
+
             <p className="mt-3 flex items-center gap-1.5 text-xs text-zinc-500">
-              <span className="inline-block h-3 w-3 rounded-sm bg-zinc-700" />
+              <User className="h-3 w-3" />
               人物形象将在所有镜头中保持一致
             </p>
           </CardContent>
