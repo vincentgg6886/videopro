@@ -77,7 +77,8 @@ export const SCRIPT_GENERATION_PROMPT = `你是一位顶级 TVC 广告创意总�
     {
       "order": 1,
       "shotType": "closeup|medium|wide|product|splitscreen|endframe",
-      "description": "详细的画面描述，包含人物动作、表情、光线、构图、产品位置等（用于视频生成 AI 的 prompt，用英文描述以获得更好的生成效果）",
+      "description": "详细的中文画面描述，包含人物动作、表情、光线、构图、产品位置等",
+      "descriptionEn": "Same scene description in English (for AI image/video generation)",
       "voiceover": "中文旁白/配音文案",
       "duration": 3,
       "transition": "cut|dissolve|slide|zoom"
@@ -88,7 +89,8 @@ export const SCRIPT_GENERATION_PROMPT = `你是一位顶级 TVC 广告创意总�
 要求：
 - 镜头数量：15s 广告 5 个镜头，30s 广告 7 个镜头
 - 所有镜头时长之和必须等于广告总时长
-- description 用英文写（视频生成 AI 更擅长理解英文 prompt）
+- description 用中文写（给用户看的画面描述）
+- descriptionEn 用英文写（给 AI 图像/视频生成用的 prompt）
 - voiceover 用中文写
 - 严格按照上述广告结构和品类策略生成
 - 只返回 JSON，不要加 markdown 代码块标记`

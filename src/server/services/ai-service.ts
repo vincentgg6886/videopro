@@ -23,6 +23,7 @@ export interface ShotData {
   order: number
   shotType: string
   description: string
+  descriptionEn: string
   voiceover: string
   duration: number
   transition: string
@@ -266,6 +267,66 @@ Do NOT include any text, watermarks, or labels on the image.`
   }
 
   throw new Error("No image data in shot generation response")
+}
+
+export async function generateShotVideo(
+  imageBase64: string,
+  imageMimeType: string,
+  description: string,
+  durationSeconds: number,
+  aspectRatio: string = "9:16"
+): Promise<{ videoBase64: string }> {
+  const genai = getGenAI()
+
+  const durationStr = String(Math.min(Math.max(Math.round(durationSeconds), 4), 8))
+
+  let operation = await genai.models.generateVideos({
+    model: "veo-3.0-generate-001",
+    prompt: description,
+    image: {
+      imageBytes: imageBase64,
+      mimeType: imageMimeType,
+    },
+    config: {
+      aspectRatio: aspectRatio === "16:9" ? "16:9" : "9:16",
+      durationSeconds: Number(durationStr),
+    },
+  })
+
+  // Poll until complete (max 5 minutes)
+  const maxWait = 300000
+  const pollInterval = 10000
+  let waited = 0
+
+  while (!operation.done && waited < maxWait) {
+    await new Promise((resolve) => setTimeout(resolve, pollInterval))
+    waited += pollInterval
+    operation = await genai.operations.getVideosOperation({
+      operation: operation,
+    })
+  }
+
+  if (!operation.done) {
+    throw new Error("视频生成超时（5分钟）")
+  }
+
+  const videos = operation.response?.generatedVideos
+  if (!videos || videos.length === 0) {
+    throw new Error("Veo 未返回视频数据")
+  }
+
+  // Get video file
+  const videoFile = videos[0].video
+  if (!videoFile?.uri) {
+    throw new Error("视频文件无 URI")
+  }
+
+  // Download video as base64
+  const videoResponse = await fetch(videoFile.uri)
+  const videoBuffer = await videoResponse.arrayBuffer()
+  const videoBase64 = Buffer.from(videoBuffer).toString("base64")
+
+  return { videoBase64 }
 }
 
 export interface GeneratedImage {
