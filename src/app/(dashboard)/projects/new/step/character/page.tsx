@@ -150,7 +150,40 @@ export default function CharacterPage() {
     setError(null)
     setPreviews([null, null, null, null])
 
-    for (let i = 0; i < VIEW_TYPES.length; i++) {
+    // Step 1: Generate front view first (no reference)
+    setGeneratingIdx(0)
+    let frontImage: PreviewImage = null
+    try {
+      const res = await fetch("/api/ai/generate-character", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          description: desc,
+          viewType: VIEW_TYPES[0],
+        }),
+      })
+
+      if (!res.ok) {
+        const data = await res.json()
+        throw new Error(data.error || "生成正面照失败")
+      }
+
+      const { data } = await res.json()
+      frontImage = { base64: data.base64, mimeType: data.mimeType }
+      setPreviews((prev) => {
+        const next = [...prev]
+        next[0] = frontImage
+        return next
+      })
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "人物图像生成失败")
+      setGeneratingIdx(null)
+      setGeneratingAll(false)
+      return
+    }
+
+    // Step 2: Generate remaining views with front view as reference
+    for (let i = 1; i < VIEW_TYPES.length; i++) {
       setGeneratingIdx(i)
       try {
         const res = await fetch("/api/ai/generate-character", {
@@ -159,6 +192,8 @@ export default function CharacterPage() {
           body: JSON.stringify({
             description: desc,
             viewType: VIEW_TYPES[i],
+            referenceBase64: frontImage?.base64,
+            referenceMimeType: frontImage?.mimeType,
           }),
         })
 

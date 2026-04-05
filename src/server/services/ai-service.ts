@@ -275,27 +275,47 @@ export interface GeneratedImage {
 
 export async function generateCharacterImage(
   characterDescription: string,
-  viewType: string
+  viewType: string,
+  referenceImage?: { base64: string; mimeType: string }
 ): Promise<GeneratedImage> {
   const viewPrompts: Record<string, string> = {
-    "正面": "front view portrait, looking directly at camera",
-    "3/4 侧面": "three-quarter view portrait, slightly turned to the side",
-    "全身正面": "full body front view, standing pose, head to toe",
-    "全身侧面": "full body side profile view, standing pose, head to toe",
+    "正面": "front view portrait, looking directly at camera, head and shoulders",
+    "3/4 侧面": "three-quarter view portrait, slightly turned to the side, same person as the reference photo",
+    "全身正面": "full body front view, standing pose, head to toe, same person as the reference photo",
+    "全身侧面": "full body side profile view, standing pose, head to toe, same person as the reference photo",
   }
 
   const viewDesc = viewPrompts[viewType] || "portrait photo"
 
-  const prompt = `Generate a photorealistic advertising model portrait.
+  const prompt = referenceImage
+    ? `Generate a new photo of the SAME person shown in the reference image.
+View: ${viewDesc}
+Keep the exact same face, hair, and clothing. Only change the camera angle/pose.
+Style: Professional advertising photo, studio lighting, clean neutral background, commercial photography.
+Important: Generate ONLY the image, no text overlay. The person must look identical to the reference.`
+    : `Generate a photorealistic advertising model portrait.
 Character: ${characterDescription}
 View: ${viewDesc}
-Style: Professional advertising photo, studio lighting, clean background, high quality, commercial photography look. The person should look natural and approachable, suitable for a TV commercial advertisement.
+Style: Professional advertising photo, studio lighting, clean background, high quality, commercial photography look.
 Important: Generate ONLY the image, no text overlay.`
+
+  const parts: Array<{ text: string } | { inlineData: { mimeType: string; data: string } }> = [
+    { text: prompt },
+  ]
+
+  if (referenceImage) {
+    parts.push({
+      inlineData: {
+        mimeType: referenceImage.mimeType,
+        data: referenceImage.base64,
+      },
+    })
+  }
 
   const genai = getGenAI()
   const response = await genai.models.generateContent({
-    model: "gemini-3-pro-image-preview",
-    contents: [{ role: "user", parts: [{ text: prompt }] }],
+    model: "gemini-2.5-flash",
+    contents: [{ role: "user", parts }],
     config: {
       responseModalities: ["TEXT", "IMAGE"],
     },
@@ -306,12 +326,12 @@ Important: Generate ONLY the image, no text overlay.`
     throw new Error("Gemini returned no candidates for image generation")
   }
 
-  const parts = candidates[0].content?.parts
-  if (!parts) {
+  const resParts = candidates[0].content?.parts
+  if (!resParts) {
     throw new Error("Gemini returned no parts in response")
   }
 
-  for (const part of parts) {
+  for (const part of resParts) {
     if (part.inlineData?.data) {
       return {
         base64: part.inlineData.data,

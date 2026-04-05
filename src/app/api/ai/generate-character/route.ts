@@ -8,14 +8,19 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "未授权" }, { status: 401 })
   }
 
-  let body: { description: string; viewType: string }
+  let body: {
+    description: string
+    viewType: string
+    referenceBase64?: string
+    referenceMimeType?: string
+  }
   try {
     body = await req.json()
   } catch {
     return NextResponse.json({ error: "无效的请求体" }, { status: 400 })
   }
 
-  const { description, viewType } = body
+  const { description, viewType, referenceBase64, referenceMimeType } = body
   if (!description || !viewType) {
     return NextResponse.json(
       { error: "缺少 description 或 viewType 参数" },
@@ -23,8 +28,13 @@ export async function POST(req: NextRequest) {
     )
   }
 
+  const referenceImage =
+    referenceBase64 && referenceMimeType
+      ? { base64: referenceBase64, mimeType: referenceMimeType }
+      : undefined
+
   try {
-    const image = await generateCharacterImage(description, viewType)
+    const image = await generateCharacterImage(description, viewType, referenceImage)
     return NextResponse.json({ data: image })
   } catch (err) {
     console.error("Character generation error:", err)
