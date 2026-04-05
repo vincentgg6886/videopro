@@ -3,7 +3,7 @@
 import { useState } from "react"
 import { useRouter } from "next/navigation"
 import {
-  ImageIcon,
+  Package,
   User,
   Settings2,
   Palette,
@@ -76,7 +76,7 @@ export default function ConfirmPage() {
         <Card>
           <CardHeader className="flex flex-row items-center justify-between pb-3">
             <div className="flex items-center gap-2 text-sm font-semibold">
-              <ImageIcon className="h-4 w-4 text-primary" />
+              <Package className="h-4 w-4 text-primary" />
               产品
             </div>
             <Link
