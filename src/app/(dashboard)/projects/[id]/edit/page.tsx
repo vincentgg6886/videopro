@@ -36,6 +36,7 @@ interface ShotData {
   voiceover: string | null
   duration: number
   transition: string
+  imageData: string | null
 }
 
 interface ProjectData {
@@ -106,6 +107,8 @@ export default function EditorPage() {
     duration: `${shot.duration}s`,
     voiceover: shot.voiceover || "",
     thumbnailGradient: GRADIENTS[index % GRADIENTS.length],
+    imageData: shot.imageData || null,
+    description: shot.description,
   }))
 
   const selectedShot = shots.find((s) => s.id === selectedShotId) ?? shots[0]

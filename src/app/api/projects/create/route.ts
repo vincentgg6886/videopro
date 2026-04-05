@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server"
 import { auth } from "@/lib/auth"
 import { db } from "@/lib/db"
-import { generateScript } from "@/server/services/ai-service"
+import { generateScript, generateShotImage } from "@/server/services/ai-service"
 import type { ProductBrief } from "@/server/services/ai-service"
 import { z } from "zod/v4"
 
@@ -97,6 +97,18 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: message }, { status: 502 })
   }
 
+  // Generate shot images (best effort — don't fail the whole request if one image fails)
+  const shotImages: Record<number, string> = {}
+  for (const shot of scriptResult.shots) {
+    try {
+      const img = await generateShotImage(shot.description, shot.shotType, aspectRatio)
+      shotImages[shot.order] = `data:${img.mimeType};base64,${img.base64}`
+    } catch (err) {
+      console.error(`Shot ${shot.order} image generation failed:`, err)
+      // Continue without image for this shot
+    }
+  }
+
   // Create project + script + shots in a single transaction
   try {
     const result = await db.$transaction(async (tx) => {
@@ -135,6 +147,7 @@ export async function POST(req: NextRequest) {
               voiceover: shot.voiceover,
               duration: shot.duration,
               transition: shot.transition,
+              imageData: shotImages[shot.order] || null,
             })),
           },
         },

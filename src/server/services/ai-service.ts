@@ -217,6 +217,57 @@ Rules:
   return parsed
 }
 
+export async function generateShotImage(
+  shotDescription: string,
+  shotType: string,
+  aspectRatio: string = "9:16"
+): Promise<{ base64: string; mimeType: string }> {
+  const arMap: Record<string, string> = {
+    "9:16": "9:16",
+    "16:9": "16:9",
+  }
+
+  const prompt = `Generate a high-quality storyboard frame for a TV commercial advertisement.
+
+Scene description: ${shotDescription}
+Shot type: ${shotType}
+
+Style: Photorealistic, professional commercial photography, cinematic lighting, high production value.
+This is a single storyboard frame — generate a still image, NOT text or diagrams.
+Do NOT include any text, watermarks, or labels on the image.`
+
+  const genai = getGenAI()
+  const response = await genai.models.generateContent({
+    model: "gemini-2.5-flash",
+    contents: [{ role: "user", parts: [{ text: prompt }] }],
+    config: {
+      responseModalities: ["TEXT", "IMAGE"],
+      imageConfig: {
+        aspectRatio: arMap[aspectRatio] || "9:16",
+      },
+    },
+  })
+
+  const candidates = response.candidates
+  if (!candidates || candidates.length === 0) {
+    throw new Error("No image generated for shot")
+  }
+
+  const parts = candidates[0].content?.parts
+  if (!parts) throw new Error("No parts in shot image response")
+
+  for (const part of parts) {
+    if (part.inlineData?.data) {
+      return {
+        base64: part.inlineData.data,
+        mimeType: part.inlineData.mimeType || "image/png",
+      }
+    }
+  }
+
+  throw new Error("No image data in shot generation response")
+}
+
 export interface GeneratedImage {
   base64: string
   mimeType: string

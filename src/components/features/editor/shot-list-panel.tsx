@@ -11,6 +11,8 @@ export interface Shot {
   duration: string
   voiceover: string
   thumbnailGradient: string
+  imageData?: string | null
+  description?: string
 }
 
 export const MOCK_SHOTS: Shot[] = [
@@ -105,14 +107,22 @@ export function ShotListPanel({
             </div>
 
             {/* Thumbnail */}
-            <div
-              className={cn(
-                "mt-2 flex aspect-video items-center justify-center rounded-md bg-gradient-to-br",
-                shot.thumbnailGradient
-              )}
-            >
-              <Film className="h-5 w-5 text-white/20" />
-            </div>
+            {shot.imageData ? (
+              <img
+                src={shot.imageData}
+                alt={`Shot ${shot.id}`}
+                className="mt-2 aspect-video w-full rounded-md object-cover"
+              />
+            ) : (
+              <div
+                className={cn(
+                  "mt-2 flex aspect-video items-center justify-center rounded-md bg-gradient-to-br",
+                  shot.thumbnailGradient
+                )}
+              >
+                <Film className="h-5 w-5 text-white/20" />
+              </div>
+            )}
 
             {/* Voiceover preview */}
             <p className="mt-2 line-clamp-2 text-[11px] italic text-zinc-500">

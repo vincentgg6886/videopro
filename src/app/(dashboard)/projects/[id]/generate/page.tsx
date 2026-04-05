@@ -22,6 +22,7 @@ interface ShotData {
   voiceover: string | null
   duration: number
   transition: string
+  imageData: string | null
 }
 
 interface ProjectData {
@@ -172,6 +173,13 @@ export default function GenerationPage() {
                           {shot.transition}
                         </Badge>
                       </div>
+                      {shot.imageData && (
+                        <img
+                          src={shot.imageData}
+                          alt={`镜头 ${shot.order}`}
+                          className="mt-2 w-full rounded-lg"
+                        />
+                      )}
                       <p className="mt-1.5 text-xs text-zinc-300">
                         {shot.description}
                       </p>
