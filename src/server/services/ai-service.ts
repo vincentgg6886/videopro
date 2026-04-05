@@ -321,8 +321,20 @@ export async function generateShotVideo(
     throw new Error("视频文件无 URI")
   }
 
-  // Download video as base64
-  const videoResponse = await fetch(videoFile.uri)
+  // Download video via SDK
+  try {
+    await genai.files.download({ file: videoFile })
+  } catch {
+    // SDK download may not return usable data, try direct fetch
+  }
+
+  const apiKey = process.env.GOOGLE_API_KEY!
+  const videoResponse = await fetch(videoFile.uri, {
+    headers: { "x-goog-api-key": apiKey },
+  })
+  if (!videoResponse.ok) {
+    throw new Error(`视频下载失败: ${videoResponse.status}`)
+  }
   const videoBuffer = await videoResponse.arrayBuffer()
   const videoBase64 = Buffer.from(videoBuffer).toString("base64")
 
