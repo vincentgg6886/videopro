@@ -164,7 +164,7 @@ export default function EditorPage() {
         />
 
         {/* Center: Video preview */}
-        <VideoPreviewPanel shot={selectedShot} />
+        <VideoPreviewPanel shot={selectedShot} totalShots={shots.length} />
 
         {/* Right: Properties */}
         <ShotPropertiesPanel shot={selectedShot} />

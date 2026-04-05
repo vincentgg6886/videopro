@@ -62,3 +62,7 @@ export const useWizardStore = create<WizardState>((set) => ({
   setBranding: (data) => set(data),
   reset: () => set(initialState),
 }))
+
+export function useWizardReset() {
+  return useWizardStore((state) => state.reset)
+}

@@ -198,12 +198,19 @@ export default function GenerationPage() {
         <Button variant="ghost" asChild>
           <Link href="/dashboard">返回工作台</Link>
         </Button>
-        <Button asChild disabled={!isCompleted}>
-          <Link href={`/projects/${projectId}/edit`}>
+        {isCompleted ? (
+          <Button asChild>
+            <Link href={`/projects/${projectId}/edit`}>
+              进入编辑器
+              <ArrowRight className="ml-2 h-4 w-4" />
+            </Link>
+          </Button>
+        ) : (
+          <Button disabled>
             进入编辑器
             <ArrowRight className="ml-2 h-4 w-4" />
-          </Link>
-        </Button>
+          </Button>
+        )}
       </div>
     </>
   )

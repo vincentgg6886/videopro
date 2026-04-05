@@ -58,7 +58,7 @@ export function TimelineBar({ shots, selectedId, onSelect }: TimelineBarProps) {
 
       {/* Controls */}
       <div className="mt-2 flex items-center justify-between text-xs text-muted-foreground">
-        <span>15.0s 总计</span>
+        <span>{totalDuration}.0s 总计</span>
         <div className="flex items-center gap-3">
           <button aria-label="Toggle loop playback" className="flex items-center gap-1 hover:text-foreground">
             <Repeat className="h-3.5 w-3.5" />

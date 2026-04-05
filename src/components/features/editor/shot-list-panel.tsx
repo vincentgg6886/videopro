@@ -67,7 +67,7 @@ export function ShotListPanel({
       <div className="border-b border-border px-4 py-3">
         <h3 className="text-sm font-semibold">镜头</h3>
         <p className="text-xs text-muted-foreground">
-          {shots.length} 个镜头 &middot; 共 15 秒
+          {shots.length} 个镜头 &middot; 共 {shots.reduce((sum, s) => sum + (parseInt(s.duration) || 0), 0)} 秒
         </p>
       </div>
 

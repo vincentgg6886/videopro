@@ -122,7 +122,7 @@ export default function CharacterPage() {
       {mode === "ai" && (
         <>
           <p className="mt-4 text-sm text-muted-foreground">
-            基于你的产品（亮白精华），我们推荐以下人物形象：
+            基于你的产品（{store.productName || "未设置"}），我们推荐以下人物形象：
           </p>
           <div className="mt-3 grid grid-cols-2 gap-3">
             {AI_CHARACTERS.map((char) => (
@@ -179,6 +179,8 @@ export default function CharacterPage() {
           <Textarea
             className="mt-4 h-40"
             placeholder='描述你想要的广告人物形象。例如：一位 28 岁的职场女性，齐肩黑发，温暖微笑，穿着白色衬衫。她应该看起来自信且亲切，像是朋友在推荐产品。'
+            value={store.characterDesc}
+            onChange={(e) => store.setCharacter({ characterDesc: e.target.value })}
           />
           <div className="mt-3 space-y-2">
             {Object.entries(QUICK_TAGS).map(([category, tags]) => (
@@ -220,7 +222,7 @@ export default function CharacterPage() {
       )}
 
       {/* Character Preview */}
-      {(selectedChar || !generating) && (
+      {(mode === "ai" && selectedChar) && (
         <Card className="mt-6">
           <CardContent className="p-5">
             <div className="flex items-center justify-between">

@@ -16,7 +16,7 @@ import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { WizardStepper } from "@/components/features/wizard/wizard-stepper"
 import Link from "next/link"
-import { useWizardStore } from "@/stores/wizard-store"
+import { useWizardStore, useWizardReset } from "@/stores/wizard-store"
 
 const SCENE_LABELS: Record<string, string> = {
   elevator: "电梯广告",
@@ -40,6 +40,7 @@ const CHARACTER_LABELS: Record<string, string> = {
 
 export default function ConfirmPage() {
   const router = useRouter()
+  const resetWizard = useWizardReset()
   const [generating, setGenerating] = useState(false)
   const [error, setError] = useState("")
 
@@ -284,9 +285,11 @@ export default function ConfirmPage() {
                 throw new Error(data.error || "创建失败")
               }
               const { data } = await res.json()
+              resetWizard()
               router.push(`/projects/${data.projectId}/generate`)
             } catch (err) {
               setError(err instanceof Error ? err.message : "创建失败，请重试")
+            } finally {
               setGenerating(false)
             }
           }}

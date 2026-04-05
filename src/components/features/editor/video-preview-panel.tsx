@@ -4,9 +4,10 @@ import { cn } from "@/lib/utils"
 
 interface VideoPreviewPanelProps {
   shot: Shot
+  totalShots?: number
 }
 
-export function VideoPreviewPanel({ shot }: VideoPreviewPanelProps) {
+export function VideoPreviewPanel({ shot, totalShots = 5 }: VideoPreviewPanelProps) {
   return (
     <div className="flex flex-1 flex-col items-center justify-center bg-background p-6">
       {/* Video player */}
@@ -28,7 +29,7 @@ export function VideoPreviewPanel({ shot }: VideoPreviewPanelProps) {
       {/* Shot info bar */}
       <div className="mt-3 flex items-center gap-3 text-xs text-muted-foreground">
         <span>
-          第 {shot.id} 个镜头，共 5 个
+          第 {shot.id} 个镜头，共 {totalShots} 个
         </span>
         <span className="text-zinc-700">|</span>
         <span>{shot.type}</span>
