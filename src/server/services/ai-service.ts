@@ -168,6 +168,55 @@ ${adParams.promoText ? `- 促销信息：${adParams.promoText}` : ""}
   return parsed as ScriptResult
 }
 
+export interface ExtractedColors {
+  primaryColor: string
+  secondaryColor: string
+}
+
+export async function extractBrandColors(
+  imageBase64: string,
+  mimeType: string,
+  productInfo?: string
+): Promise<ExtractedColors> {
+  const prompt = `Analyze this image (a brand logo or product photo) and extract the 2 most prominent brand colors.
+${productInfo ? `Product context: ${productInfo}` : ""}
+
+Return ONLY a JSON object with exactly this format (no markdown, no extra text):
+{"primaryColor": "#XXXXXX", "secondaryColor": "#XXXXXX"}
+
+Rules:
+- Colors must be valid 6-digit hex codes
+- primaryColor = the dominant brand color
+- secondaryColor = a complementary accent color
+- If the image is mostly white/transparent, infer brand colors from any colored elements (text, icons, accents)
+- Choose colors that would work well in a video advertisement (vibrant enough to be visible)`
+
+  const genai = getGenAI()
+  const response = await genai.models.generateContent({
+    model: "gemini-2.5-flash",
+    contents: [
+      {
+        role: "user",
+        parts: [
+          { text: prompt },
+          { inlineData: { mimeType, data: imageBase64 } },
+        ],
+      },
+    ],
+  })
+
+  const text = response.text
+  if (!text) throw new Error("Gemini returned empty response for color extraction")
+
+  const parsed = JSON.parse(cleanJsonResponse(text)) as ExtractedColors
+
+  if (!parsed.primaryColor?.match(/^#[0-9A-Fa-f]{6}$/) || !parsed.secondaryColor?.match(/^#[0-9A-Fa-f]{6}$/)) {
+    throw new Error("Invalid color format returned")
+  }
+
+  return parsed
+}
+
 export interface GeneratedImage {
   base64: string
   mimeType: string
