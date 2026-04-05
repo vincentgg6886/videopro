@@ -76,6 +76,7 @@ model Shot {
   duration    Float
   transition  String         @default("cut")
   imageData   String?
+  clipData    String?
   clipUrl     String?
   clipStatus  String         @default("pending")
   retryCount  Int            @default(0)

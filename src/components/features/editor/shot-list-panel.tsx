@@ -12,6 +12,7 @@ export interface Shot {
   voiceover: string
   thumbnailGradient: string
   imageData?: string | null
+  clipData?: string | null
   description?: string
 }
 

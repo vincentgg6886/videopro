@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server"
 import { auth } from "@/lib/auth"
 import { db } from "@/lib/db"
-import { generateScript, generateShotImage } from "@/server/services/ai-service"
+import { generateScript, generateShotImage, generateShotVideo } from "@/server/services/ai-service"
 import type { ProductBrief } from "@/server/services/ai-service"
 import { z } from "zod/v4"
 
@@ -109,6 +109,32 @@ export async function POST(req: NextRequest) {
     }
   }
 
+  // Generate shot videos from images via Veo (best effort)
+  const shotVideos: Record<number, string> = {}
+  for (const shot of scriptResult.shots) {
+    const imgDataUrl = shotImages[shot.order]
+    if (!imgDataUrl) continue
+
+    try {
+      // Extract base64 and mimeType from data URL
+      const match = imgDataUrl.match(/^data:([^;]+);base64,(.+)$/)
+      if (!match) continue
+
+      const [, mimeType, base64] = match
+      const videoResult = await generateShotVideo(
+        base64,
+        mimeType,
+        shot.descriptionEn || shot.description,
+        shot.duration,
+        aspectRatio
+      )
+      shotVideos[shot.order] = `data:video/mp4;base64,${videoResult.videoBase64}`
+    } catch (err) {
+      console.error(`Shot ${shot.order} video generation failed:`, err)
+      // Continue without video for this shot
+    }
+  }
+
   // Create project + script + shots in a single transaction
   try {
     const result = await db.$transaction(async (tx) => {
@@ -149,6 +175,7 @@ export async function POST(req: NextRequest) {
               duration: shot.duration,
               transition: shot.transition,
               imageData: shotImages[shot.order] || null,
+              clipData: shotVideos[shot.order] || null,
             })),
           },
         },

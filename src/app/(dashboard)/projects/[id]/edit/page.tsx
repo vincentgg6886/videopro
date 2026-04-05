@@ -37,6 +37,7 @@ interface ShotData {
   duration: number
   transition: string
   imageData: string | null
+  clipData: string | null
 }
 
 interface ProjectData {
@@ -108,6 +109,7 @@ export default function EditorPage() {
     voiceover: shot.voiceover || "",
     thumbnailGradient: GRADIENTS[index % GRADIENTS.length],
     imageData: shot.imageData || null,
+    clipData: shot.clipData || null,
     description: shot.description,
   }))
 
