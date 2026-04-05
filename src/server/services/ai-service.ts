@@ -239,7 +239,7 @@ Do NOT include any text, watermarks, or labels on the image.`
 
   const genai = getGenAI()
   const response = await genai.models.generateContent({
-    model: "gemini-2.5-flash",
+    model: "gemini-3.1-flash-image-preview",
     contents: [{ role: "user", parts: [{ text: prompt }] }],
     config: {
       responseModalities: ["TEXT", "IMAGE"],
@@ -375,7 +375,7 @@ Important: Generate ONLY the image, no text overlay.`
 
   const genai = getGenAI()
   const response = await genai.models.generateContent({
-    model: "gemini-2.5-flash",
+    model: "gemini-3.1-flash-image-preview",
     contents: [{ role: "user", parts }],
     config: {
       responseModalities: ["TEXT", "IMAGE"],
