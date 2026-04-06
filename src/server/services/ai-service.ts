@@ -222,7 +222,8 @@ export async function generateShotImage(
   shotDescription: string,
   shotType: string,
   aspectRatio: string = "9:16",
-  duration: number = 3
+  duration: number = 3,
+  characterRef?: { base64: string; mimeType: string }
 ): Promise<{ base64: string; mimeType: string }> {
   // Determine grid size based on shot duration
   // 2-3s → 4 frames (2x2), 4-5s → 9 frames (3x3), 6s+ → 16 frames (4x4)
@@ -240,11 +241,16 @@ export async function generateShotImage(
   }
   const totalFrames = gridCols * gridRows
 
+  const charRefNote = characterRef
+    ? `IMPORTANT: The person in the reference image MUST appear in every frame. Use the EXACT same face, hair, and body type. This is the main character of the commercial.`
+    : ""
+
   const prompt = `You are a professional film storyboard designer. Generate a single 16:9 storyboard grid image for a TV commercial shot.
 
 Scene description: ${shotDescription}
 Shot type: ${shotType}
 Duration: ${duration} seconds
+${charRefNote}
 
 Requirements:
 - Create a ${gridCols}x${gridRows} grid (${totalFrames} frames total) in a single 16:9 image
@@ -258,10 +264,22 @@ Requirements:
 - Style: Photorealistic, cinematic lighting, professional commercial photography
 - Do NOT include any text, numbers, labels, or watermarks on the image`
 
+  const parts: Array<{ text: string } | { inlineData: { mimeType: string; data: string } }> = [
+    { text: prompt },
+  ]
+  if (characterRef) {
+    parts.push({
+      inlineData: {
+        mimeType: characterRef.mimeType,
+        data: characterRef.base64,
+      },
+    })
+  }
+
   const genai = getGenAI()
   const response = await genai.models.generateContent({
     model: "gemini-3.1-flash-image-preview",
-    contents: [{ role: "user", parts: [{ text: prompt }] }],
+    contents: [{ role: "user", parts }],
     config: {
       responseModalities: ["TEXT", "IMAGE"],
       imageConfig: {
@@ -275,14 +293,14 @@ Requirements:
     throw new Error("No image generated for shot")
   }
 
-  const parts = candidates[0].content?.parts
-  if (!parts) throw new Error("No parts in shot image response")
+  const resParts = candidates[0].content?.parts
+  if (!resParts) throw new Error("No parts in shot image response")
 
-  for (const part of parts) {
-    if (part.inlineData?.data) {
+  for (const resPart of resParts) {
+    if (resPart.inlineData?.data) {
       return {
-        base64: part.inlineData.data,
-        mimeType: part.inlineData.mimeType || "image/png",
+        base64: resPart.inlineData.data,
+        mimeType: resPart.inlineData.mimeType || "image/png",
       }
     }
   }

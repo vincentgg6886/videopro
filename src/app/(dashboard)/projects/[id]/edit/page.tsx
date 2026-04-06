@@ -168,8 +168,12 @@ export default function EditorPage() {
           onSelect={setSelectedShotId}
         />
 
-        {/* Center: Video preview */}
-        <VideoPreviewPanel shot={selectedShot} totalShots={shots.length} />
+        {/* Center: Video preview with sequential playback */}
+        <VideoPreviewPanel
+          shots={shots}
+          selectedShotId={selectedShotId}
+          onShotEnd={(nextId) => setSelectedShotId(nextId)}
+        />
 
         {/* Right: Properties */}
         <ShotPropertiesPanel shot={selectedShot} />

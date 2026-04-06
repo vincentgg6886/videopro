@@ -170,6 +170,11 @@ export default function CharacterPage() {
 
       const { data } = await res.json()
       frontImage = { base64: data.base64, mimeType: data.mimeType }
+      // Save reference image to store for use in shot generation
+      store.setCharacter({
+        characterRefBase64: data.base64,
+        characterRefMimeType: data.mimeType,
+      })
       setPreviews((prev) => {
         const next = [...prev]
         next[0] = frontImage
@@ -378,7 +383,7 @@ export default function CharacterPage() {
               {VIEW_TYPES.map((slot, i) => (
                 <div key={slot} className="text-center">
                   <div
-                    className="relative flex h-28 cursor-pointer items-center justify-center overflow-hidden rounded-lg bg-zinc-800/60 transition-colors hover:bg-zinc-800"
+                    className="relative flex aspect-[3/4] cursor-pointer items-center justify-center overflow-hidden rounded-lg bg-zinc-800/60 transition-colors hover:bg-zinc-800"
                     onClick={() => !generatingAll && generateSinglePreview(i)}
                   >
                     {generatingIdx === i ? (
@@ -387,7 +392,7 @@ export default function CharacterPage() {
                       <img
                         src={`data:${previews[i]!.mimeType};base64,${previews[i]!.base64}`}
                         alt={slot}
-                        className="h-full w-full object-cover"
+                        className="h-full w-full object-contain"
                       />
                     ) : (
                       <div className="flex flex-col items-center gap-1">

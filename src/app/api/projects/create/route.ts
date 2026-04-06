@@ -17,6 +17,8 @@ const createProjectBodySchema = z.object({
   characterMode: z.string().optional(),
   selectedCharId: z.string().optional(),
   characterDesc: z.string().max(500).optional(),
+  characterRefBase64: z.string().optional(),
+  characterRefMimeType: z.string().optional(),
   logoUploaded: z.boolean().optional().default(false),
   primaryColor: z.string().optional(),
   secondaryColor: z.string().optional(),
@@ -58,6 +60,8 @@ export async function POST(req: NextRequest) {
     characterMode,
     selectedCharId,
     characterDesc,
+    characterRefBase64,
+    characterRefMimeType,
     logoUploaded,
     primaryColor,
     secondaryColor,
@@ -97,11 +101,16 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: message }, { status: 502 })
   }
 
+  // Build character reference for shot generation
+  const charRef = characterRefBase64 && characterRefMimeType
+    ? { base64: characterRefBase64, mimeType: characterRefMimeType }
+    : undefined
+
   // Generate shot images (best effort — don't fail the whole request if one image fails)
   const shotImages: Record<number, string> = {}
   for (const shot of scriptResult.shots) {
     try {
-      const img = await generateShotImage(shot.descriptionEn || shot.description, shot.shotType, aspectRatio, shot.duration)
+      const img = await generateShotImage(shot.descriptionEn || shot.description, shot.shotType, aspectRatio, shot.duration, charRef)
       shotImages[shot.order] = `data:${img.mimeType};base64,${img.base64}`
     } catch (err) {
       console.error(`Shot ${shot.order} image generation failed:`, err)

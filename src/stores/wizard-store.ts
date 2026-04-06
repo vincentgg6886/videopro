@@ -18,6 +18,8 @@ interface WizardState {
   characterMode: "ai" | "custom"
   selectedCharId: string | null
   characterDesc: string
+  characterRefBase64: string | null
+  characterRefMimeType: string | null
 
   // Step 4: Branding
   logoUploaded: boolean
@@ -29,7 +31,7 @@ interface WizardState {
   // Actions
   setProduct: (data: Partial<Pick<WizardState, "productCategory" | "productName" | "sellingPoints" | "targetAudience" | "analyzed">>) => void
   setSettings: (data: Partial<Pick<WizardState, "adScene" | "duration" | "aspectRatio" | "style">>) => void
-  setCharacter: (data: Partial<Pick<WizardState, "characterMode" | "selectedCharId" | "characterDesc">>) => void
+  setCharacter: (data: Partial<Pick<WizardState, "characterMode" | "selectedCharId" | "characterDesc" | "characterRefBase64" | "characterRefMimeType">>) => void
   setBranding: (data: Partial<Pick<WizardState, "logoUploaded" | "primaryColor" | "secondaryColor" | "slogan" | "promoText">>) => void
   reset: () => void
 }
@@ -47,6 +49,8 @@ const initialState = {
   characterMode: "ai" as const,
   selectedCharId: "1",
   characterDesc: "",
+  characterRefBase64: null as string | null,
+  characterRefMimeType: null as string | null,
   logoUploaded: false,
   primaryColor: "#6366F1",
   secondaryColor: "#8B5CF6",
