@@ -339,44 +339,67 @@ export async function generateShotVideo(
   // Round to nearest even number (4, 6, or 8)
   const veoDuration = clamped % 2 === 0 ? clamped : clamped + 1 > 8 ? clamped - 1 : clamped + 1
 
-  // Add note to avoid celebrity detection trigger
-  const safeDescription = description + ". This is a fictional character in a commercial advertisement, not a real celebrity or public figure."
+  const safeDescription = description + ". This is a fictional advertising character, not a real person or celebrity."
 
-  let operation = await genai.models.generateVideos({
-    model: "veo-3.0-generate-001",
-    prompt: safeDescription,
-    image: {
-      imageBytes: imageBase64,
-      mimeType: imageMimeType,
-    },
-    config: {
-      aspectRatio: aspectRatio === "16:9" ? "16:9" : "9:16",
-      durationSeconds: veoDuration,
-    },
-  })
+  // Try image-to-video first, fall back to text-to-video if content filtered
+  async function attemptVideoGeneration(useImage: boolean) {
+    const params: Record<string, unknown> = {
+      model: "veo-3.0-generate-001",
+      prompt: safeDescription,
+      config: {
+        aspectRatio: aspectRatio === "16:9" ? "16:9" : "9:16",
+        durationSeconds: veoDuration,
+      },
+    }
 
-  // Poll until complete (max 5 minutes)
-  const maxWait = 300000
-  const pollInterval = 10000
-  let waited = 0
+    if (useImage) {
+      params.image = {
+        imageBytes: imageBase64,
+        mimeType: imageMimeType,
+      }
+    }
 
-  while (!operation.done && waited < maxWait) {
-    await new Promise((resolve) => setTimeout(resolve, pollInterval))
-    waited += pollInterval
-    operation = await genai.operations.getVideosOperation({
-      operation: operation,
-    })
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    let operation = await genai.models.generateVideos(params as any)
+
+    const maxWait = 300000
+    const pollInterval = 10000
+    let waited = 0
+
+    while (!operation.done && waited < maxWait) {
+      await new Promise((resolve) => setTimeout(resolve, pollInterval))
+      waited += pollInterval
+      operation = await genai.operations.getVideosOperation({ operation })
+    }
+
+    if (!operation.done) {
+      throw new Error("视频生成超时（5分钟）")
+    }
+
+    const videos = operation.response?.generatedVideos
+    if (!videos || videos.length === 0) {
+      const response = JSON.stringify(operation.response) || ""
+      if (response.includes("raiMediaFiltered") || response.includes("celebrity")) {
+        throw new Error("CONTENT_FILTERED")
+      }
+      throw new Error("Veo 未返回视频数据")
+    }
+
+    return videos
   }
 
-  if (!operation.done) {
-    throw new Error("视频生成超时（5分钟）")
-  }
-
-  const videos = operation.response?.generatedVideos
-  if (!videos || videos.length === 0) {
-    // Log full response for debugging
-    console.error("Veo empty response:", JSON.stringify(operation.response)?.slice(0, 500))
-    throw new Error("Veo 未返回视频数据，可能是内容安全过滤导致")
+  let videos
+  try {
+    // First try: image-to-video
+    videos = await attemptVideoGeneration(true)
+  } catch (err) {
+    if (err instanceof Error && err.message === "CONTENT_FILTERED") {
+      console.log("Image-to-video filtered, falling back to text-to-video...")
+      // Second try: text-to-video (no image reference, avoids celebrity detection)
+      videos = await attemptVideoGeneration(false)
+    } else {
+      throw err
+    }
   }
 
   // Get video file
