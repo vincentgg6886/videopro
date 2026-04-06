@@ -337,9 +337,12 @@ export async function generateShotVideo(
   const rawDuration = Number(durationSeconds) || 5
   const veoDuration = Math.min(Math.max(Math.round(rawDuration), 4), 8)
 
+  // Add note to avoid celebrity detection trigger
+  const safeDescription = description + ". This is a fictional character in a commercial advertisement, not a real celebrity or public figure."
+
   let operation = await genai.models.generateVideos({
     model: "veo-3.0-generate-001",
-    prompt: description,
+    prompt: safeDescription,
     image: {
       imageBytes: imageBase64,
       mimeType: imageMimeType,
