@@ -102,16 +102,52 @@ export default function EditorPage() {
   }
 
   const rawShots = project.scripts?.[0]?.shots ?? []
-  const shots: Shot[] = rawShots.map((shot, index) => ({
-    id: shot.order,
-    type: shot.shotType,
-    duration: `${shot.duration}s`,
-    voiceover: shot.voiceover || "",
-    thumbnailGradient: GRADIENTS[index % GRADIENTS.length],
-    imageData: shot.imageData || null,
-    clipData: shot.clipData || null,
-    description: shot.description,
-  }))
+  const [shots, setShots] = useState<Shot[]>([])
+  const [regenerating, setRegenerating] = useState<number | null>(null)
+
+  useEffect(() => {
+    if (rawShots.length > 0 && shots.length === 0) {
+      setShots(rawShots.map((shot, index) => ({
+        id: shot.order,
+        dbId: shot.id,
+        type: shot.shotType,
+        duration: `${shot.duration}s`,
+        voiceover: shot.voiceover || "",
+        thumbnailGradient: GRADIENTS[index % GRADIENTS.length],
+        imageData: shot.imageData || null,
+        clipData: shot.clipData || null,
+        description: shot.description,
+      })))
+    }
+  }, [rawShots.length])
+
+  async function handleRegenerate(shot: Shot) {
+    setRegenerating(shot.id)
+    try {
+      const res = await fetch(`/api/shots/${shot.dbId}/regenerate`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ type: "image" }),
+      })
+      if (!res.ok) {
+        const data = await res.json()
+        alert(data.error || "重新生成失败")
+        return
+      }
+      const { data } = await res.json()
+      setShots((prev) =>
+        prev.map((s) =>
+          s.id === shot.id
+            ? { ...s, imageData: data.imageData, clipData: null }
+            : s
+        )
+      )
+    } catch {
+      alert("重新生成失败，请重试")
+    } finally {
+      setRegenerating(null)
+    }
+  }
 
   const selectedShot = shots.find((s) => s.id === selectedShotId) ?? shots[0]
   const totalDuration = rawShots.reduce((sum, s) => sum + s.duration, 0)
@@ -166,6 +202,7 @@ export default function EditorPage() {
           shots={shots}
           selectedId={selectedShotId}
           onSelect={setSelectedShotId}
+          onRegenerate={handleRegenerate}
         />
 
         {/* Center: Video preview with sequential playback */}

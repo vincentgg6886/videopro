@@ -7,6 +7,7 @@ import { cn } from "@/lib/utils"
 
 export interface Shot {
   id: number
+  dbId?: string
   type: string
   duration: string
   voiceover: string
@@ -58,12 +59,14 @@ interface ShotListPanelProps {
   shots: Shot[]
   selectedId: number
   onSelect: (id: number) => void
+  onRegenerate?: (shot: Shot) => void
 }
 
 export function ShotListPanel({
   shots,
   selectedId,
   onSelect,
+  onRegenerate,
 }: ShotListPanelProps) {
   return (
     <div className="flex h-full w-[280px] flex-col border-r border-border bg-card">
@@ -132,20 +135,16 @@ export function ShotListPanel({
 
             {/* Actions */}
             <div className="mt-2 flex gap-1">
-              {[
-                { icon: RefreshCw, label: "重新生成镜头" },
-                { icon: Pencil, label: "编辑提示词" },
-                { icon: Trash2, label: "删除镜头" },
-              ].map(({ icon: Icon, label }) => (
-                <button
-                  key={label}
-                  aria-label={label}
-                  className="rounded p-1 text-zinc-600 hover:bg-zinc-800 hover:text-zinc-300"
-                  onClick={(e) => e.stopPropagation()}
-                >
-                  <Icon className="h-3.5 w-3.5" />
-                </button>
-              ))}
+              <button
+                aria-label="重新生成镜头"
+                className="rounded p-1 text-zinc-600 hover:bg-zinc-800 hover:text-zinc-300"
+                onClick={(e) => {
+                  e.stopPropagation()
+                  onRegenerate?.(shot)
+                }}
+              >
+                <RefreshCw className="h-3.5 w-3.5" />
+              </button>
             </div>
           </div>
         ))}

@@ -333,9 +333,9 @@ export async function generateShotVideo(
 ): Promise<{ videoBase64: string }> {
   const genai = getGenAI()
 
-  // Veo supports 4-8s per clip. For shorter shots, use 4s minimum.
-  // For longer shots (e.g., 10s), generate max 8s — the shot will need trimming in post.
-  const veoDuration = Math.min(Math.max(Math.round(durationSeconds), 4), 8)
+  // Veo only supports 5, 6, 7, or 8 seconds (integers, 5-8 range)
+  const rawDuration = Number(durationSeconds) || 5
+  const veoDuration = Math.min(Math.max(Math.round(rawDuration), 5), 8)
 
   let operation = await genai.models.generateVideos({
     model: "veo-3.0-generate-001",
@@ -369,7 +369,9 @@ export async function generateShotVideo(
 
   const videos = operation.response?.generatedVideos
   if (!videos || videos.length === 0) {
-    throw new Error("Veo 未返回视频数据")
+    // Log full response for debugging
+    console.error("Veo empty response:", JSON.stringify(operation.response)?.slice(0, 500))
+    throw new Error("Veo 未返回视频数据，可能是内容安全过滤导致")
   }
 
   // Get video file
