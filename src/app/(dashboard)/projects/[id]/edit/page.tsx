@@ -70,9 +70,19 @@ export default function EditorPage() {
         if (!res.ok) throw new Error("加载失败")
         const { data } = await res.json()
         setProject(data)
-        // Select the first shot by default
         if (data?.scripts?.[0]?.shots?.length > 0) {
           setSelectedShotId(data.scripts[0].shots[0].order)
+          setShots(data.scripts[0].shots.map((shot: ShotData, index: number) => ({
+            id: shot.order,
+            dbId: shot.id,
+            type: shot.shotType,
+            duration: `${shot.duration}s`,
+            voiceover: shot.voiceover || "",
+            thumbnailGradient: GRADIENTS[index % GRADIENTS.length],
+            imageData: shot.imageData || null,
+            clipData: shot.clipData || null,
+            description: shot.description,
+          })))
         }
       } catch (err) {
         setError(err instanceof Error ? err.message : "加载失败")
@@ -82,44 +92,6 @@ export default function EditorPage() {
     }
     fetchProject()
   }, [projectId])
-
-  if (loading) {
-    return (
-      <div className="flex h-screen items-center justify-center">
-        <Loader2 className="h-8 w-8 animate-spin text-primary" />
-        <span className="ml-3 text-muted-foreground">加载项目数据...</span>
-      </div>
-    )
-  }
-
-  if (error || !project) {
-    return (
-      <div className="flex h-screen flex-col items-center justify-center">
-        <p className="text-red-400">{error || "项目不存在"}</p>
-        <Button asChild className="mt-4" variant="ghost">
-          <Link href="/dashboard">返回工作台</Link>
-        </Button>
-      </div>
-    )
-  }
-
-  const rawShots = project.scripts?.[0]?.shots ?? []
-
-  useEffect(() => {
-    if (rawShots.length > 0 && shots.length === 0) {
-      setShots(rawShots.map((shot, index) => ({
-        id: shot.order,
-        dbId: shot.id,
-        type: shot.shotType,
-        duration: `${shot.duration}s`,
-        voiceover: shot.voiceover || "",
-        thumbnailGradient: GRADIENTS[index % GRADIENTS.length],
-        imageData: shot.imageData || null,
-        clipData: shot.clipData || null,
-        description: shot.description,
-      })))
-    }
-  }, [rawShots.length])
 
   async function handleRegenerate(shot: Shot) {
     setRegenerating(shot.id)
@@ -149,8 +121,28 @@ export default function EditorPage() {
     }
   }
 
+  if (loading) {
+    return (
+      <div className="flex h-screen items-center justify-center">
+        <Loader2 className="h-8 w-8 animate-spin text-primary" />
+        <span className="ml-3 text-muted-foreground">加载项目数据...</span>
+      </div>
+    )
+  }
+
+  if (error || !project) {
+    return (
+      <div className="flex h-screen flex-col items-center justify-center">
+        <p className="text-red-400">{error || "项目不存在"}</p>
+        <Button asChild className="mt-4" variant="ghost">
+          <Link href="/dashboard">返回工作台</Link>
+        </Button>
+      </div>
+    )
+  }
+
   const selectedShot = shots.find((s) => s.id === selectedShotId) ?? shots[0]
-  const totalDuration = rawShots.reduce((sum, s) => sum + s.duration, 0)
+  const totalDuration = shots.reduce((sum, s) => sum + (parseInt(s.duration) || 0), 0)
 
   return (
     <div className="-mx-8 -my-8 flex h-screen flex-col">
