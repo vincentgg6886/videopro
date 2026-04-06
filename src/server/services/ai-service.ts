@@ -250,25 +250,31 @@ export async function generateShotImage(
     ? `IMPORTANT: The product shown in the reference image(s) MUST appear accurately in relevant frames. Match the exact product packaging, colors, shape, and branding. These are the actual product photos being advertised.`
     : ""
 
-  const prompt = `You are a professional film storyboard designer. Generate a single 16:9 storyboard grid image for a TV commercial shot.
+  const prompt = `You are a professional cinematographer and storyboard artist. Generate a single 16:9 storyboard grid image for a premium TV commercial.
 
-Scene description: ${shotDescription}
+Scene: ${shotDescription}
 Shot type: ${shotType}
 Duration: ${duration} seconds
 ${charRefNote}
 ${productRefNote}
 
-Requirements:
-- Create a ${gridCols}x${gridRows} grid (${totalFrames} frames total) in a single 16:9 image
-- Reading order: left-to-right, top-to-bottom (frame 1 at top-left, frame ${totalFrames} at bottom-right)
-- NO gaps, NO borders, NO margins between frames — frames are seamlessly connected
-- Each frame must be exactly the same size and proportion
-- The ${totalFrames} frames represent the animation sequence of this ${duration}-second shot
-- Maintain continuity across all frames: same characters, same costumes, same scene
-- Vary camera angles smoothly between frames (e.g., close-up → medium → wide)
-- Show progressive motion/action across frames
-- Style: Photorealistic, cinematic lighting, professional commercial photography
-- Do NOT include any text, numbers, labels, or watermarks on the image`
+Grid layout:
+- ${gridCols}x${gridRows} grid (${totalFrames} frames), left-to-right top-to-bottom sequence
+- NO gaps, borders, or margins between frames — seamless connection
+- Each frame same size and proportion
+
+Photography style (CRITICAL — avoid AI-generated look):
+- Shot on Sony A7IV with 85mm f/1.4 portrait lens, shallow depth of field with natural bokeh
+- Natural skin texture with pores, fine lines, and subtle imperfections — NOT smooth/airbrushed
+- Soft diffused natural lighting, NOT harsh studio flash. Think golden hour or window light
+- Muted, film-like color grading (slight desaturation), NOT oversaturated candy colors
+- Subtle film grain and organic texture, NOT plastic-smooth digital render
+- Real-world environments with lived-in details, NOT sterile CGI backgrounds
+- Natural human expressions and body language, NOT posed/stiff/artificial
+- Clothing with visible fabric texture, natural wrinkles, NOT perfectly pressed
+- Color palette: warm earth tones, soft neutrals — NOT neon or hyper-vivid
+
+Do NOT include any text, numbers, labels, or watermarks on the image.`
 
   const parts: Array<{ text: string } | { inlineData: { mimeType: string; data: string } }> = [
     { text: prompt },
@@ -338,7 +344,7 @@ export async function generateShotVideo(
   // coherent video per shot, reducing the number of cuts needed.
   const veoDuration = 8
 
-  const safeDescription = description + ". This is a fictional advertising character, not a real person or celebrity."
+  const safeDescription = description + ". Cinematic commercial footage, shot on RED camera, natural lighting, shallow depth of field, film grain, muted color grading. This is a fictional advertising character."
 
   // Try image-to-video first, fall back to text-to-video if content filtered
   async function attemptVideoGeneration(useImage: boolean) {
@@ -439,16 +445,27 @@ export async function generateCharacterImage(
 
   const viewDesc = viewPrompts[viewType] || "portrait photo"
 
+  const naturalStyle = `
+Photography style (avoid AI-generated look):
+- Shot on Canon EOS R5 with 85mm f/1.4 lens, natural shallow depth of field
+- Natural skin: visible pores, subtle texture, light freckles — NOT airbrushed or plastic-smooth
+- Soft diffused window light or golden hour, NOT harsh flash or flat studio lighting
+- Muted film-like colors with slight warmth, NOT oversaturated or candy-colored
+- Subtle film grain, NOT digitally smooth
+- Natural relaxed expression, NOT overly posed or artificially perfect
+- Real fabric texture on clothing with natural drape
+- Clean simple background (soft gradient or blurred interior), NOT pure white CGI void`
+
   const prompt = referenceImage
     ? `Generate a new photo of the SAME person shown in the reference image.
 View: ${viewDesc}
 Keep the exact same face, hair, and clothing. Only change the camera angle/pose.
-Style: Professional advertising photo, studio lighting, clean neutral background, commercial photography.
-Important: Generate ONLY the image, no text overlay. The person must look identical to the reference.`
-    : `Generate a photorealistic advertising model portrait.
+${naturalStyle}
+Important: Generate ONLY the image, no text overlay.`
+    : `Generate a portrait photo of a real person for a commercial advertisement.
 Character: ${characterDescription}
 View: ${viewDesc}
-Style: Professional advertising photo, studio lighting, clean background, high quality, commercial photography look.
+${naturalStyle}
 Important: Generate ONLY the image, no text overlay.`
 
   const parts: Array<{ text: string } | { inlineData: { mimeType: string; data: string } }> = [
