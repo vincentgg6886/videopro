@@ -1,19 +1,16 @@
 import { PrismaClient } from "@/generated/prisma/client"
-import { PrismaLibSql } from "@prisma/adapter-libsql"
+import { PrismaPg } from "@prisma/adapter-pg"
 
 const globalForPrisma = globalThis as unknown as {
   prisma: PrismaClient | undefined
 }
 
 function createClient() {
-  const url = process.env.DATABASE_URL ?? "file:./prisma/dev.db"
-  // Convert relative file path to absolute for libsql
-  let dbUrl = url
-  if (url.startsWith("file:./") || url === "file:./dev.db") {
-    const filename = url.replace("file:", "").replace("./", "")
-    dbUrl = `file:${process.cwd()}/${filename}`
+  const connectionString = process.env.DATABASE_URL
+  if (!connectionString) {
+    throw new Error("DATABASE_URL is not set")
   }
-  const adapter = new PrismaLibSql({ url: dbUrl })
+  const adapter = new PrismaPg({ connectionString })
   return new PrismaClient({ adapter })
 }
 
