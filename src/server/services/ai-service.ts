@@ -333,9 +333,9 @@ export async function generateShotVideo(
 ): Promise<{ videoBase64: string }> {
   const genai = getGenAI()
 
-  // Veo only supports 5, 6, 7, or 8 seconds (integers, 5-8 range)
+  // Veo accepts integer 4-8 seconds only. Clamp and round.
   const rawDuration = Number(durationSeconds) || 5
-  const veoDuration = Math.min(Math.max(Math.round(rawDuration), 5), 8)
+  const veoDuration = Math.min(Math.max(Math.round(rawDuration), 4), 8)
 
   let operation = await genai.models.generateVideos({
     model: "veo-3.0-generate-001",
