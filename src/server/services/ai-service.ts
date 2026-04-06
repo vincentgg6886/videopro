@@ -333,11 +333,10 @@ export async function generateShotVideo(
 ): Promise<{ videoBase64: string }> {
   const genai = getGenAI()
 
-  // Veo only accepts EVEN integers: 4, 6, or 8 seconds.
-  const rawDuration = Number(durationSeconds) || 6
-  const clamped = Math.min(Math.max(Math.round(rawDuration), 4), 8)
-  // Round to nearest even number (4, 6, or 8)
-  const veoDuration = clamped % 2 === 0 ? clamped : clamped + 1 > 8 ? clamped - 1 : clamped + 1
+  // Always use 8 seconds for maximum video quality and continuity.
+  // Veo only accepts even integers (4, 6, 8). Using 8 gives the most
+  // coherent video per shot, reducing the number of cuts needed.
+  const veoDuration = 8
 
   const safeDescription = description + ". This is a fictional advertising character, not a real person or celebrity."
 
