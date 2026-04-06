@@ -201,6 +201,7 @@ export default function EditorPage() {
         <VideoPreviewPanel
           shots={shots}
           selectedShotId={selectedShotId}
+          aspectRatio={project.aspectRatio}
           onShotEnd={(nextId) => setSelectedShotId(nextId)}
         />
 

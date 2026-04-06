@@ -115,7 +115,7 @@ export function ShotListPanel({
               <img
                 src={shot.imageData}
                 alt={`Shot ${shot.id}`}
-                className="mt-2 aspect-video w-full rounded-md object-cover"
+                className="mt-2 aspect-video w-full rounded-md object-contain bg-black"
               />
             ) : (
               <div

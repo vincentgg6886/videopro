@@ -8,12 +8,17 @@ import { cn } from "@/lib/utils"
 interface VideoPreviewPanelProps {
   shots: Shot[]
   selectedShotId: number
+  aspectRatio?: string
   onShotEnd?: (nextShotId: number) => void
 }
 
-export function VideoPreviewPanel({ shots, selectedShotId, onShotEnd }: VideoPreviewPanelProps) {
+export function VideoPreviewPanel({ shots, selectedShotId, aspectRatio = "9:16", onShotEnd }: VideoPreviewPanelProps) {
   const videoRef = useRef<HTMLVideoElement>(null)
   const shot = shots.find((s) => s.id === selectedShotId) ?? shots[0]
+
+  const isLandscape = aspectRatio === "16:9"
+  const aspectClass = isLandscape ? "aspect-video" : "aspect-[9/16]"
+  const maxWidthClass = isLandscape ? "max-w-[560px]" : "max-w-[320px]"
 
   useEffect(() => {
     if (videoRef.current && shot.clipData) {
@@ -30,14 +35,14 @@ export function VideoPreviewPanel({ shots, selectedShotId, onShotEnd }: VideoPre
 
   return (
     <div className="flex flex-1 flex-col items-center justify-center bg-background p-6">
-      <div className="relative w-full max-w-[320px]">
+      <div className={cn("relative w-full", maxWidthClass)}>
         {shot.clipData ? (
           <div className="overflow-hidden rounded-xl border border-zinc-800">
             <video
               ref={videoRef}
               key={`video-${shot.id}`}
               src={shot.clipData}
-              className="aspect-[9/16] w-full object-cover"
+              className={cn(aspectClass, "w-full object-contain bg-black")}
               controls
               muted
               onEnded={handleVideoEnded}
@@ -48,17 +53,18 @@ export function VideoPreviewPanel({ shots, selectedShotId, onShotEnd }: VideoPre
             <img
               src={shot.imageData}
               alt={`镜头 ${shot.id}`}
-              className="aspect-[9/16] w-full object-cover"
+              className={cn(aspectClass, "w-full object-contain bg-black")}
             />
             <div className="absolute bottom-2 left-2 flex items-center gap-1 rounded bg-amber-500/80 px-2 py-0.5 text-[10px] text-white">
               <ImageIcon className="h-3 w-3" />
-              分镜图（视频生成中）
+              分镜图
             </div>
           </div>
         ) : (
           <div
             className={cn(
-              "flex aspect-[9/16] items-center justify-center overflow-hidden rounded-xl border border-zinc-800 bg-gradient-to-br",
+              "flex items-center justify-center overflow-hidden rounded-xl border border-zinc-800 bg-gradient-to-br",
+              aspectClass,
               shot.thumbnailGradient
             )}
           >
@@ -75,6 +81,8 @@ export function VideoPreviewPanel({ shots, selectedShotId, onShotEnd }: VideoPre
         <span>{shot.type}</span>
         <span className="text-zinc-700">|</span>
         <span>{shot.duration}</span>
+        <span className="text-zinc-700">|</span>
+        <span>{aspectRatio}</span>
         {shot.clipData && (
           <>
             <span className="text-zinc-700">|</span>
