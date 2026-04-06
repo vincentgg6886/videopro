@@ -68,6 +68,14 @@ export default function ExportPage() {
   const currentShot = videoShots[currentShotIdx]
   const isLandscape = data?.project.aspectRatio === "16:9"
 
+  function proxyUrl(url: string | null): string {
+    if (!url) return ""
+    if (url.includes("volces.com") || url.includes("volcengine.com")) {
+      return `/api/proxy-download?url=${encodeURIComponent(url)}`
+    }
+    return url
+  }
+
   function playPause() {
     if (!videoRef.current) return
     if (isPlaying) {
@@ -115,11 +123,13 @@ export default function ExportPage() {
     setMergeProgress("正在下载视频片段...")
 
     try {
-      // Download all video blobs
+      // Download all video blobs via proxy (avoid CORS)
       const videoBlobs: Blob[] = []
       for (let i = 0; i < videoShots.length; i++) {
         setMergeProgress(`下载镜头 ${i + 1}/${videoShots.length}...`)
-        const res = await fetch(videoShots[i].videoUrl!)
+        const proxyUrl = `/api/proxy-download?url=${encodeURIComponent(videoShots[i].videoUrl!)}`
+        const res = await fetch(proxyUrl)
+        if (!res.ok) throw new Error(`下载镜头 ${i + 1} 失败`)
         const blob = await res.blob()
         videoBlobs.push(blob)
       }
@@ -253,7 +263,7 @@ export default function ExportPage() {
                 <video
                   ref={videoRef}
                   key={`preview-${currentShotIdx}`}
-                  src={currentShot?.videoUrl || ""}
+                  src={proxyUrl(currentShot?.videoUrl || null)}
                   className={`w-full ${isLandscape ? "aspect-video" : "aspect-[9/16] max-h-[500px] mx-auto"} object-contain`}
                   onEnded={handleVideoEnded}
                   onPlay={() => setIsPlaying(true)}
@@ -367,7 +377,8 @@ export default function ExportPage() {
                       {shot.hasVideo && shot.videoUrl && (
                         <Button size="sm" variant="ghost" className="h-7 text-xs"
                           onClick={() => {
-                            fetch(shot.videoUrl!).then(r => r.blob()).then(b => {
+                            const proxyUrl = `/api/proxy-download?url=${encodeURIComponent(shot.videoUrl!)}`
+                            fetch(proxyUrl).then(r => r.blob()).then(b => {
                               downloadFile(URL.createObjectURL(b), `${data.project.name}_镜头${shot.order}.mp4`)
                             })
                           }}>

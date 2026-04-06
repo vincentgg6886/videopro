@@ -33,6 +33,13 @@ export function VideoPreviewPanel({ shots, selectedShotId, aspectRatio = "9:16",
     }
   }
 
+  function getVideoSrc(url: string): string {
+    if (url.includes("volces.com") || url.includes("volcengine.com")) {
+      return `/api/proxy-download?url=${encodeURIComponent(url)}`
+    }
+    return url
+  }
+
   return (
     <div className="flex flex-1 flex-col items-center justify-center bg-background p-6">
       <div className={cn("relative w-full", maxWidthClass)}>
@@ -41,7 +48,7 @@ export function VideoPreviewPanel({ shots, selectedShotId, aspectRatio = "9:16",
             <video
               ref={videoRef}
               key={`video-${shot.id}`}
-              src={shot.clipData}
+              src={getVideoSrc(shot.clipData)}
               className={cn(aspectClass, "w-full object-contain bg-black")}
               controls
               muted
