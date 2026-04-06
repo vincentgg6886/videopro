@@ -363,10 +363,33 @@ export async function generateShotVideo(
     })
   }
 
-  // Text prompt: emphasize following the reference image strictly
+  // Text prompt: face consistency is #1 priority
   content.push({
     type: "text",
-    text: `严格按照参考图中的画面来生成视频动画。${description}。要求：1.产品外观、文字、包装必须与参考图完全一致，不能改变任何产品上的文字和设计 2.人物的面部特征、发型、服装必须与参考图保持一致 3.场景和构图以参考图为基准，在此基础上添加自然的微动效果 4.画面质感要真实自然，电影级色彩 --duration ${duration} --camerafixed false --watermark false`,
+    text: `严格按照参考图生成视频动画。
+
+场景描述：${description}
+
+【人脸一致性 — 第一优先级】
+- 如果画面中出现人物，必须严格保持与参考图中人物完全相同的脸部特征
+- 面部五官比例、眼睛形状、鼻子轮廓、嘴唇形态必须与参考图一致，不允许任何变形
+- 发型、发色、发量必须与参考图完全一致
+- 肤色和肤质纹理保持一致
+- 表情变化应自然流畅，但五官结构不能改变
+- 每个镜头中的人物必须是同一个人，不能出现换脸
+
+【产品一致性】
+- 产品的外观、颜色、形状、包装设计必须与参考图完全一致
+- 产品上的所有文字（品牌名、成分表、宣传语）必须与参考图中的文字内容和字体样式完全一致
+- 不能添加、删除或修改产品上的任何文字和图案
+
+【画面要求】
+- 以参考图的构图和场景为基准，添加自然流畅的微动效果
+- 摄像机运动要平稳流畅，避免突兀的跳切
+- 画面质感真实自然，电影级色彩调色，避免过度饱和
+- 光影变化自然柔和
+
+--duration ${duration} --camerafixed false --watermark false`,
   })
 
   // Submit task
