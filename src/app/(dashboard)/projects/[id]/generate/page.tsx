@@ -435,53 +435,16 @@ export default function GenerationPage() {
 
       {/* Video generation section */}
       {isComplete && shots.some((s) => s.imageData) && (
-        <div className="mt-6 rounded-xl border border-border bg-card p-5">
-          <div className="flex items-center justify-between">
-            <div>
-              <h3 className="text-sm font-semibold">
-                {videosComplete
-                  ? "✅ 视频生成完成"
-                  : videoGenerating
-                    ? "🎬 正在生成视频..."
-                    : "🎬 基于分镜图生成视频"}
-              </h3>
-              <p className="mt-1 text-xs text-muted-foreground">
-                {videosComplete
-                  ? "所有镜头视频已生成完成，进入编辑器查看"
-                  : videoGenerating
-                    ? videoProgress || "处理中..."
-                    : `将基于 ${shots.filter((s) => s.imageData).length} 张分镜图生成对应视频，预计 ${shots.filter((s) => s.imageData).length * 15}-${shots.filter((s) => s.imageData).length * 20} 秒`}
-              </p>
-            </div>
-            {!videoGenerating && !videosComplete && (
-              <Button
-                onClick={startVideoGeneration}
-                className="bg-gradient-to-r from-indigo-500 to-violet-500"
-              >
-                <Film className="mr-2 h-4 w-4" />
-                生成视频
-              </Button>
-            )}
-            {videoGenerating && (
-              <Button disabled>
-                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                生成中...
-              </Button>
-            )}
-          </div>
-          {videoGenerating && (
-            <Progress
-              value={
-                shots.length > 0
-                  ? (shots.filter((s) => s.clipData || s.clipStatus === "failed").length /
-                      shots.filter((s) => s.imageData).length) *
-                    100
-                  : 0
-              }
-              className="mt-3 h-1.5"
-            />
-          )}
-        </div>
+        <VideoGenerationSection
+          shots={shots}
+          videoGenerating={videoGenerating}
+          videoProgress={videoProgress}
+          videosComplete={videosComplete}
+          onStartVideoGeneration={() => {
+            setVideosComplete(false)
+            startVideoGeneration()
+          }}
+        />
       )}
 
       {/* Bottom bar */}
@@ -504,6 +467,79 @@ export default function GenerationPage() {
         )}
       </div>
     </>
+  )
+}
+
+function VideoGenerationSection({
+  shots,
+  videoGenerating,
+  videoProgress,
+  videosComplete,
+  onStartVideoGeneration,
+}: {
+  shots: ShotData[]
+  videoGenerating: boolean
+  videoProgress: string | null
+  videosComplete: boolean
+  onStartVideoGeneration: () => void
+}) {
+  const failedCount = shots.filter((s) => s.clipStatus === "failed").length
+  const pendingCount = shots.filter((s) => s.imageData && !s.clipData && s.clipStatus !== "failed").length
+  const needsVideo = failedCount + pendingCount
+  const allDone = videosComplete || (needsVideo === 0 && shots.some((s) => s.clipData))
+
+  return (
+    <div className="mt-6 rounded-xl border border-border bg-card p-5">
+      <div className="flex items-center justify-between">
+        <div>
+          <h3 className="text-sm font-semibold">
+            {allDone && failedCount === 0
+              ? "✅ 视频生成完成"
+              : videoGenerating
+                ? "🎬 正在生成视频..."
+                : failedCount > 0
+                  ? `⚠️ ${failedCount} 个视频生成失败`
+                  : "🎬 基于分镜图生成视频"}
+          </h3>
+          <p className="mt-1 text-xs text-muted-foreground">
+            {allDone && failedCount === 0
+              ? "所有镜头视频已生成完成，进入编辑器查看"
+              : videoGenerating
+                ? videoProgress || "处理中..."
+                : failedCount > 0
+                  ? `点击重新生成，将自动重试 ${failedCount} 个失败的视频`
+                  : `将基于 ${needsVideo} 张分镜图生成对应视频`}
+          </p>
+        </div>
+        {!videoGenerating && needsVideo > 0 && (
+          <Button
+            onClick={onStartVideoGeneration}
+            className="bg-gradient-to-r from-indigo-500 to-violet-500"
+          >
+            <Film className="mr-2 h-4 w-4" />
+            {failedCount > 0 ? `重新生成 (${failedCount})` : "生成视频"}
+          </Button>
+        )}
+        {videoGenerating && (
+          <Button disabled>
+            <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+            生成中...
+          </Button>
+        )}
+      </div>
+      {videoGenerating && (
+        <Progress
+          value={
+            shots.length > 0
+              ? (shots.filter((s) => s.clipData || s.clipStatus === "failed").length /
+                  shots.filter((s) => s.imageData).length) *
+                100
+              : 0
+          }
+          className="mt-3 h-1.5"
+        />
+      )}
+    </div>
   )
 }
 

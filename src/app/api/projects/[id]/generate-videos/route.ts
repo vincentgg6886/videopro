@@ -28,10 +28,23 @@ export async function POST(
   }
 
   const shots = project.scripts?.[0]?.shots || []
-  const shotsWithImages = shots.filter((s) => s.imageData && !s.clipData)
+  // Include shots that: have an image AND (no video OR video failed)
+  const shotsNeedingVideo = shots.filter(
+    (s) => s.imageData && (!s.clipData || s.clipStatus === "failed")
+  )
 
-  if (shotsWithImages.length === 0) {
-    return NextResponse.json({ error: "没有需要生成视频的镜头" }, { status: 400 })
+  if (shotsNeedingVideo.length === 0) {
+    return NextResponse.json({ error: "所有镜头视频已生成完成" }, { status: 400 })
+  }
+
+  // Reset failed status before retry
+  for (const s of shotsNeedingVideo) {
+    if (s.clipStatus === "failed") {
+      await db.shot.update({
+        where: { id: s.id },
+        data: { clipStatus: "pending", clipData: null },
+      })
+    }
   }
 
   const encoder = new TextEncoder()
@@ -44,18 +57,18 @@ export async function POST(
       }
 
       sendEvent("progress", {
-        message: `正在生成 ${shotsWithImages.length} 个视频...`,
-        total: shotsWithImages.length,
+        message: `正在生成 ${shotsNeedingVideo.length} 个视频...`,
+        total: shotsNeedingVideo.length,
         current: 0,
       })
 
       let completed = 0
 
-      for (const shot of shotsWithImages) {
+      for (const shot of shotsNeedingVideo) {
         sendEvent("progress", {
-          message: `正在生成第 ${completed + 1}/${shotsWithImages.length} 个视频（镜头 ${shot.order}）...`,
+          message: `正在生成第 ${completed + 1}/${shotsNeedingVideo.length} 个视频（镜头 ${shot.order}）...`,
           current: completed,
-          total: shotsWithImages.length,
+          total: shotsNeedingVideo.length,
         })
 
         try {
@@ -82,7 +95,7 @@ export async function POST(
           })
 
           completed++
-          sendEvent("shotVideo", { shotId: shot.id, order: shot.order, current: completed, total: shotsWithImages.length })
+          sendEvent("shotVideo", { shotId: shot.id, order: shot.order, current: completed, total: shotsNeedingVideo.length })
         } catch (err) {
           console.error(`Shot ${shot.order} video failed:`, err)
           await db.shot.update({
