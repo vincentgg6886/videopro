@@ -464,28 +464,27 @@ export async function generateCharacterImage(
 
   const viewDesc = viewPrompts[viewType] || "portrait photo"
 
-  const naturalStyle = `
-Photography style (avoid AI-generated look):
-- Shot on Canon EOS R5 with 85mm f/1.4 lens, natural shallow depth of field
-- Natural skin: visible pores, subtle texture, light freckles — NOT airbrushed or plastic-smooth
-- Soft diffused window light or golden hour, NOT harsh flash or flat studio lighting
-- Muted film-like colors with slight warmth, NOT oversaturated or candy-colored
-- Subtle film grain, NOT digitally smooth
-- Natural relaxed expression, NOT overly posed or artificially perfect
-- Real fabric texture on clothing with natural drape
-- Clean simple background (soft gradient or blurred interior), NOT pure white CGI void`
+  const portraitStyle = `
+摄影风格：
+- 均匀的柔光，纯白色背景，干净的高级感摄影
+- 皮肤细腻平滑，白净通透的哑光质感
+- 高遮瑕柔雾感底妆，颧骨、鼻梁、额头、唇峰有自然高光
+- 自然发质无油光
+- Canon EOS R5, 85mm f/1.4 镜头，浅景深
+- 不要任何文字、水印、标签`
 
   const prompt = referenceImage
-    ? `Generate a new photo of the SAME person shown in the reference image.
-View: ${viewDesc}
-Keep the exact same face, hair, and clothing. Only change the camera angle/pose.
-${naturalStyle}
-Important: Generate ONLY the image, no text overlay.`
-    : `Generate a portrait photo of a real person for a commercial advertisement.
-Character: ${characterDescription}
-View: ${viewDesc}
-${naturalStyle}
-Important: Generate ONLY the image, no text overlay.`
+    ? `生成与参考图中完全相同的人物照片。
+视角：${viewDesc}
+严格要求：
+- 面部五官必须与参考图100%一致（眼睛形状、鼻子轮廓、嘴唇形态、脸型）
+- 发型、发色、发量完全一致
+- 服装和配饰完全一致
+- 肤色和妆容完全一致
+- 只改变拍摄角度和姿势
+${portraitStyle}`
+    : `${viewDesc}，${characterDescription}
+${portraitStyle}`
 
   const parts: Array<{ text: string } | { inlineData: { mimeType: string; data: string } }> = [
     { text: prompt },

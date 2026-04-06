@@ -19,7 +19,7 @@ const AI_CHARACTERS = [
     details: "年龄：25-30 · 自信、自然美",
     bestFor: "面向年轻女性的护肤品",
     emoji: "👩‍💼",
-    desc: "A confident 25-30 year old professional Chinese woman with natural beauty, shoulder-length black hair, wearing a smart casual blouse, warm and approachable smile",
+    desc: "年轻女性正面半身肖像照，均匀柔光，纯白色背景，干净高级感摄影。瓜子脸，甜美俏皮，圆圆大眼睛长睫毛，戴冷灰色美瞳，眼下有轻微卧蚕和柔和阴影，嘴唇微张饱满自然玫瑰豆沙色。皮肤细腻平滑白净通透哑光质感。高遮瑕柔雾感底妆，猫系黑色上眼线拉长眼尾，浅棕色系眼影，轻薄淡粉色腮红，哑光玫瑰豆沙色唇妆。黑色长直发扎高马尾蓬松感高颅顶，无刘海，发际线有细碎柔和短胎毛，两耳侧有发丝垂落。纯黑色T恤，锁骨明显。",
   },
   {
     id: "2",
@@ -27,7 +27,7 @@ const AI_CHARACTERS = [
     details: "年龄：35-40 · 精致、温暖微笑",
     bestFor: "高端护肤、抗衰老",
     emoji: "👩‍🦰",
-    desc: "An elegant 35-40 year old sophisticated Chinese woman with a warm smile, styled hair, wearing a premium silk blouse, graceful and refined appearance",
+    desc: "成熟优雅女性正面半身肖像照，均匀柔光，纯白色背景，干净高级感摄影。鹅蛋脸，气质高雅，杏仁形眼睛温柔深邃，自然弯眉，嘴角微微上扬温暖微笑，唇色自然裸粉色。皮肤紧致透亮，细腻匀净。清透感底妆自然光泽肌，眉骨和颧骨有自然高光，浅香槟色眼影，细线棕色眼线，奶茶裸色唇妆。深棕色微卷中长发，侧分刘海优雅垂落一侧，发尾自然卷曲，发质柔顺有光泽。米白色丝质衬衫，领口微敞露出精致锁链项链。",
   },
   {
     id: "3",
@@ -35,7 +35,7 @@ const AI_CHARACTERS = [
     details: "年龄：20-24 · 活力、青春光彩",
     bestFor: "平价护肤、学生群体",
     emoji: "👧",
-    desc: "A fresh-faced 20-24 year old Chinese college student girl with youthful glow, ponytail hair, wearing a casual sweater, energetic and cheerful expression",
+    desc: "年轻清新女大学生正面半身肖像照，均匀柔光，纯白色背景，干净高级感摄影。圆润小脸，青春活力，弯弯笑眼单眼皮，短翘睫毛自然清透，小翘鼻，嘴唇薄润自然，微微露齿笑。皮肤白皙水嫩，婴儿肌质感，面颊微微泛粉。裸妆感底妆几乎素颜，睫毛膏自然浓密，浅桃花色腮红从苹果肌晕开，水润蜜桃色唇釉。黑色中长直发自然披散，空气刘海蓬松自然，发尾微微内扣，清纯可爱。白色棉质圆领T恤，简单干净。",
   },
   {
     id: "4",
@@ -43,7 +43,7 @@ const AI_CHARACTERS = [
     details: "年龄：28-32 · 时尚、表现力强",
     bestFor: "社交媒体风格广告",
     emoji: "💄",
-    desc: "A trendy 28-32 year old Chinese beauty influencer with expressive features, fashionable makeup, styled hair, wearing a stylish outfit, confident and camera-ready",
+    desc: "时尚美妆博主女性正面半身肖像照，均匀柔光，纯白色背景，干净高级感摄影。精致V脸高颧骨立体五官，欧式大双眼皮浓密卷翘假睫毛，戴棕绿色混血美瞳，高挺鼻梁微翘鼻头，饱满微嘟嘴唇。皮肤瓷白无瑕，柔焦磨皮质感。满分精致妆容，哑光奶油肌底妆，修容阴影立体小脸，大地色烟熏渐层眼影，黑色内眼线加飞翘眼尾，眼下闪烁细闪卧蚕，浓郁正红色丝绒唇妆。浅亚麻棕色长卷发，蓬松大波浪，中分八字刘海修饰脸型，发丝有空气感和光泽。黑色方领针织上衣，精致时尚。",
   },
 ]
 
