@@ -351,22 +351,23 @@ export async function generateShotVideo(
   const ratio = aspectRatio === "16:9" ? "16:9" : "9:16"
 
   // Build content array
-  const content: Array<Record<string, unknown>> = [
-    {
-      type: "text",
-      text: `${description}. Cinematic commercial footage, natural lighting, film-like color grading --duration ${duration} --camerafixed false --watermark false`,
-    },
-  ]
+  // CRITICAL: Put image FIRST so Seedance treats it as the primary reference
+  const content: Array<Record<string, unknown>> = []
 
-  // Add image for image-to-video
+  // Add image FIRST for image-to-video (reference image is the primary input)
   if (imageBase64) {
-    // Convert base64 to data URL for the API
     const dataUrl = `data:${imageMimeType};base64,${imageBase64}`
     content.push({
       type: "image_url",
       image_url: { url: dataUrl },
     })
   }
+
+  // Text prompt: emphasize following the reference image strictly
+  content.push({
+    type: "text",
+    text: `严格按照参考图中的画面来生成视频动画。${description}。要求：1.产品外观、文字、包装必须与参考图完全一致，不能改变任何产品上的文字和设计 2.人物的面部特征、发型、服装必须与参考图保持一致 3.场景和构图以参考图为基准，在此基础上添加自然的微动效果 4.画面质感要真实自然，电影级色彩 --duration ${duration} --camerafixed false --watermark false`,
+  })
 
   // Submit task
   const submitRes = await fetch(`${arkBase}/contents/generations/tasks`, {
