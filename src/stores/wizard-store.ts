@@ -7,8 +7,7 @@ interface WizardState {
   sellingPoints: string[]
   targetAudience: string
   analyzed: boolean
-  productImageBase64: string | null
-  productImageMimeType: string | null
+  productImages: Array<{ base64: string; mimeType: string }>
 
   // Step 2: Settings
   adScene: string
@@ -31,7 +30,7 @@ interface WizardState {
   promoText: string
 
   // Actions
-  setProduct: (data: Partial<Pick<WizardState, "productCategory" | "productName" | "sellingPoints" | "targetAudience" | "analyzed" | "productImageBase64" | "productImageMimeType">>) => void
+  setProduct: (data: Partial<Pick<WizardState, "productCategory" | "productName" | "sellingPoints" | "targetAudience" | "analyzed" | "productImages">>) => void
   setSettings: (data: Partial<Pick<WizardState, "adScene" | "duration" | "aspectRatio" | "style">>) => void
   setCharacter: (data: Partial<Pick<WizardState, "characterMode" | "selectedCharId" | "characterDesc" | "characterRefBase64" | "characterRefMimeType">>) => void
   setBranding: (data: Partial<Pick<WizardState, "logoUploaded" | "primaryColor" | "secondaryColor" | "slogan" | "promoText">>) => void
@@ -44,8 +43,7 @@ const initialState = {
   sellingPoints: [],
   targetAudience: "",
   analyzed: false,
-  productImageBase64: null as string | null,
-  productImageMimeType: null as string | null,
+  productImages: [] as Array<{ base64: string; mimeType: string }>,
   adScene: "elevator",
   duration: 15,
   aspectRatio: "9:16",

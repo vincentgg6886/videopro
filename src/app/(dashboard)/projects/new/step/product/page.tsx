@@ -79,17 +79,19 @@ export default function ProductUploadPage() {
 
         const { data } = await res.json()
 
-        // Convert product image to base64 for reference in shot generation
-        const file = newImages[0].file
-        const reader = new FileReader()
-        const imageData = await new Promise<{ base64: string; mimeType: string }>((resolve) => {
-          reader.onload = () => {
-            const result = reader.result as string
-            const base64 = result.split(",")[1]
-            resolve({ base64, mimeType: file.type || "image/jpeg" })
-          }
-          reader.readAsDataURL(file)
-        })
+        // Convert ALL product images to base64 for reference in shot generation
+        const productImagesB64: Array<{ base64: string; mimeType: string }> = []
+        for (const img of newImages) {
+          const b64 = await new Promise<{ base64: string; mimeType: string }>((resolve) => {
+            const r = new FileReader()
+            r.onload = () => {
+              const result = r.result as string
+              resolve({ base64: result.split(",")[1], mimeType: img.file.type || "image/jpeg" })
+            }
+            r.readAsDataURL(img.file)
+          })
+          productImagesB64.push(b64)
+        }
 
         setProduct({
           productCategory: data.category,
@@ -97,8 +99,7 @@ export default function ProductUploadPage() {
           sellingPoints: data.sellingPoints,
           targetAudience: data.targetAudience,
           analyzed: true,
-          productImageBase64: imageData.base64,
-          productImageMimeType: imageData.mimeType,
+          productImages: productImagesB64,
         })
       } catch (err) {
         const message = err instanceof Error ? err.message : "AI 分析失败，请手动填写产品信息"

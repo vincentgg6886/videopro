@@ -10,8 +10,10 @@ const createProjectBodySchema = z.object({
   productName: z.string().optional(),
   sellingPoints: z.array(z.string()).optional().default([]),
   targetAudience: z.string().optional(),
-  productImageBase64: z.string().optional(),
-  productImageMimeType: z.string().optional(),
+  productImages: z.array(z.object({
+    base64: z.string(),
+    mimeType: z.string(),
+  })).optional().default([]),
   adScene: z.string().default("elevator"),
   duration: z.number().min(5).max(120).default(15),
   aspectRatio: z.string().default("9:16"),
@@ -55,8 +57,7 @@ export async function POST(req: NextRequest) {
     productName,
     sellingPoints,
     targetAudience,
-    productImageBase64,
-    productImageMimeType,
+    productImages,
     adScene,
     duration,
     aspectRatio,
@@ -110,15 +111,14 @@ export async function POST(req: NextRequest) {
     ? { base64: characterRefBase64, mimeType: characterRefMimeType }
     : undefined
 
-  const productRef = productImageBase64 && productImageMimeType
-    ? { base64: productImageBase64, mimeType: productImageMimeType }
-    : undefined
+  // Use all product images as references (up to 4 for Gemini limit)
+  const productRefs = productImages.slice(0, 4)
 
   // Generate shot images (best effort — don't fail the whole request if one image fails)
   const shotImages: Record<number, string> = {}
   for (const shot of scriptResult.shots) {
     try {
-      const img = await generateShotImage(shot.descriptionEn || shot.description, shot.shotType, aspectRatio, shot.duration, charRef, productRef)
+      const img = await generateShotImage(shot.descriptionEn || shot.description, shot.shotType, aspectRatio, shot.duration, charRef, productRefs)
       shotImages[shot.order] = `data:${img.mimeType};base64,${img.base64}`
     } catch (err) {
       console.error(`Shot ${shot.order} image generation failed:`, err)
