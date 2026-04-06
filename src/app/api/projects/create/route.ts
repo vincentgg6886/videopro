@@ -10,6 +10,8 @@ const createProjectBodySchema = z.object({
   productName: z.string().optional(),
   sellingPoints: z.array(z.string()).optional().default([]),
   targetAudience: z.string().optional(),
+  productImageBase64: z.string().optional(),
+  productImageMimeType: z.string().optional(),
   adScene: z.string().default("elevator"),
   duration: z.number().min(5).max(120).default(15),
   aspectRatio: z.string().default("9:16"),
@@ -53,6 +55,8 @@ export async function POST(req: NextRequest) {
     productName,
     sellingPoints,
     targetAudience,
+    productImageBase64,
+    productImageMimeType,
     adScene,
     duration,
     aspectRatio,
@@ -101,16 +105,20 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: message }, { status: 502 })
   }
 
-  // Build character reference for shot generation
+  // Build references for shot generation
   const charRef = characterRefBase64 && characterRefMimeType
     ? { base64: characterRefBase64, mimeType: characterRefMimeType }
+    : undefined
+
+  const productRef = productImageBase64 && productImageMimeType
+    ? { base64: productImageBase64, mimeType: productImageMimeType }
     : undefined
 
   // Generate shot images (best effort — don't fail the whole request if one image fails)
   const shotImages: Record<number, string> = {}
   for (const shot of scriptResult.shots) {
     try {
-      const img = await generateShotImage(shot.descriptionEn || shot.description, shot.shotType, aspectRatio, shot.duration, charRef)
+      const img = await generateShotImage(shot.descriptionEn || shot.description, shot.shotType, aspectRatio, shot.duration, charRef, productRef)
       shotImages[shot.order] = `data:${img.mimeType};base64,${img.base64}`
     } catch (err) {
       console.error(`Shot ${shot.order} image generation failed:`, err)

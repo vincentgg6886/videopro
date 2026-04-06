@@ -223,7 +223,8 @@ export async function generateShotImage(
   shotType: string,
   aspectRatio: string = "9:16",
   duration: number = 3,
-  characterRef?: { base64: string; mimeType: string }
+  characterRef?: { base64: string; mimeType: string },
+  productRef?: { base64: string; mimeType: string }
 ): Promise<{ base64: string; mimeType: string }> {
   // Determine grid size based on shot duration
   // 2-3s → 4 frames (2x2), 4-5s → 9 frames (3x3), 6s+ → 16 frames (4x4)
@@ -242,7 +243,11 @@ export async function generateShotImage(
   const totalFrames = gridCols * gridRows
 
   const charRefNote = characterRef
-    ? `IMPORTANT: The person in the reference image MUST appear in every frame. Use the EXACT same face, hair, and body type. This is the main character of the commercial.`
+    ? `IMPORTANT: The person in the first reference image MUST appear in every frame. Use the EXACT same face, hair, and body type. This is the main character of the commercial.`
+    : ""
+
+  const productRefNote = productRef
+    ? `IMPORTANT: The product shown in the second reference image MUST appear accurately in relevant frames. Match the exact product packaging, colors, shape, and branding. This is the actual product being advertised.`
     : ""
 
   const prompt = `You are a professional film storyboard designer. Generate a single 16:9 storyboard grid image for a TV commercial shot.
@@ -251,6 +256,7 @@ Scene description: ${shotDescription}
 Shot type: ${shotType}
 Duration: ${duration} seconds
 ${charRefNote}
+${productRefNote}
 
 Requirements:
 - Create a ${gridCols}x${gridRows} grid (${totalFrames} frames total) in a single 16:9 image
@@ -272,6 +278,14 @@ Requirements:
       inlineData: {
         mimeType: characterRef.mimeType,
         data: characterRef.base64,
+      },
+    })
+  }
+  if (productRef) {
+    parts.push({
+      inlineData: {
+        mimeType: productRef.mimeType,
+        data: productRef.base64,
       },
     })
   }
