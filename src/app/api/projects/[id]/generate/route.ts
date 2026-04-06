@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server"
 import { auth } from "@/lib/auth"
 import { db } from "@/lib/db"
-import { generateScript, generateShotImage, generateShotVideo } from "@/server/services/ai-service"
+import { generateScript, generateShotImage } from "@/server/services/ai-service"
 import type { ProductBrief } from "@/server/services/ai-service"
 
 export async function POST(
@@ -30,45 +30,64 @@ export async function POST(
   try {
     body = await req.json()
   } catch {
-    // OK — refs are optional
+    // refs are optional
   }
 
   const productRefs = (body.productImages || []).slice(0, 4)
   const charRef = body.characterRef || undefined
 
-  // Use Server-Sent Events for real-time progress
+  // Narrow project type for use inside stream callback
+  const proj = project!
   const encoder = new TextEncoder()
   const stream = new ReadableStream({
     async start(controller) {
       function sendEvent(event: string, data: unknown) {
-        controller.enqueue(encoder.encode(`data: ${JSON.stringify({ event, ...data as object })}\n\n`))
+        controller.enqueue(
+          encoder.encode(`data: ${JSON.stringify({ event, ...(data as object) })}\n\n`)
+        )
       }
 
       try {
-        // === Stage 1: Generate Script ===
-        sendEvent("progress", { stage: "script", status: "generating", message: "正在生成分镜头脚本..." })
+        // === Stage 1: Generate Script (~10s) ===
+        sendEvent("progress", {
+          stage: "script",
+          status: "generating",
+          message: "正在生成分镜头脚本...",
+        })
 
-        const sellingPoints = project.sellingPoints ? JSON.parse(project.sellingPoints) : []
+        let sellingPoints: string[] = []
+        try {
+          sellingPoints = proj.sellingPoints
+            ? JSON.parse(proj.sellingPoints)
+            : []
+        } catch {
+          sellingPoints = []
+        }
+
         const productBrief: ProductBrief = {
-          category: project.productCategory || "",
-          productName: project.productName || "",
+          category: proj.productCategory || "",
+          productName: proj.productName || "",
           sellingPoints,
-          targetAudience: project.targetAudience || "",
+          targetAudience: proj.targetAudience || "",
         }
 
         const scriptResult = await generateScript(productBrief, {
-          adScene: project.adScene,
-          duration: project.duration,
-          aspectRatio: project.aspectRatio,
-          style: project.style,
-          characterDesc: project.characterDesc || undefined,
-          slogan: project.slogan || undefined,
-          promoText: project.promoText || undefined,
+          adScene: proj.adScene,
+          duration: proj.duration,
+          aspectRatio: proj.aspectRatio,
+          style: proj.style,
+          characterDesc: proj.characterDesc || undefined,
+          slogan: proj.slogan || undefined,
+          promoText: proj.promoText || undefined,
         })
 
-        sendEvent("progress", { stage: "script", status: "done", message: `脚本生成完成 — ${scriptResult.shots.length} 个镜头`, shotCount: scriptResult.shots.length })
+        sendEvent("progress", {
+          stage: "script",
+          status: "done",
+          message: `脚本生成完成 — ${scriptResult.shots.length} 个镜头`,
+          shotCount: scriptResult.shots.length,
+        })
 
-        // Save script + shots to DB
         const script = await db.creativeScript.create({
           data: {
             projectId: id,
@@ -89,109 +108,91 @@ export async function POST(
 
         sendEvent("shots", { shots: script.shots })
 
-        // === Stage 2: Generate Shot Images ===
-        sendEvent("progress", { stage: "images", status: "generating", message: "正在生成分镜头图片..." })
+        // === Stage 2: Generate Shot Images (parallel, 2 concurrent) ===
+        sendEvent("progress", {
+          stage: "images",
+          status: "generating",
+          message: "正在生成分镜头图片...",
+        })
 
-        for (let i = 0; i < script.shots.length; i++) {
-          const shot = script.shots[i]
-          sendEvent("progress", {
-            stage: "images",
-            status: "generating",
-            message: `正在生成第 ${i + 1}/${script.shots.length} 张分镜图...`,
-            current: i + 1,
-            total: script.shots.length,
-          })
+        let completedImages = 0
+        const concurrency = 2
+        const shotQueue = [...script.shots]
 
-          try {
-            const img = await generateShotImage(
-              shot.descriptionEn || shot.description,
-              shot.shotType,
-              project.aspectRatio,
-              shot.duration,
-              charRef,
-              productRefs
-            )
-            const imageData = `data:${img.mimeType};base64,${img.base64}`
+        async function processNextImage(): Promise<void> {
+          while (shotQueue.length > 0) {
+            const shot = shotQueue.shift()!
+            try {
+              const img = await generateShotImage(
+                shot.descriptionEn || shot.description,
+                shot.shotType,
+                proj.aspectRatio,
+                shot.duration,
+                charRef,
+                productRefs
+              )
+              const imageData = `data:${img.mimeType};base64,${img.base64}`
 
-            await db.shot.update({
-              where: { id: shot.id },
-              data: { imageData },
-            })
+              await db.shot.update({
+                where: { id: shot.id },
+                data: { imageData },
+              })
 
-            sendEvent("shotImage", { shotId: shot.id, order: shot.order, imageData })
-          } catch (err) {
-            console.error(`Shot ${shot.order} image failed:`, err)
-            sendEvent("shotImageError", { order: shot.order, error: "图片生成失败" })
+              completedImages++
+              sendEvent("shotImage", {
+                shotId: shot.id,
+                order: shot.order,
+                imageData,
+              })
+              sendEvent("progress", {
+                stage: "images",
+                status: "generating",
+                message: `已完成 ${completedImages}/${script.shots.length} 张分镜图`,
+                current: completedImages,
+                total: script.shots.length,
+              })
+            } catch (err) {
+              console.error(`Shot ${shot.order} image failed:`, err)
+              completedImages++
+              sendEvent("shotImageError", {
+                order: shot.order,
+                error: "图片生成失败",
+              })
+            }
           }
         }
 
-        sendEvent("progress", { stage: "images", status: "done", message: "分镜图生成完成" })
+        // Run concurrent workers
+        const workers = Array.from({ length: concurrency }, () =>
+          processNextImage()
+        )
+        await Promise.all(workers)
 
-        // === Stage 3: Generate Videos ===
-        sendEvent("progress", { stage: "videos", status: "generating", message: "正在生成视频..." })
+        sendEvent("progress", {
+          stage: "images",
+          status: "done",
+          message: "分镜图生成完成",
+        })
 
-        for (let i = 0; i < script.shots.length; i++) {
-          const shot = script.shots[i]
-
-          // Reload shot to get imageData
-          const updatedShot = await db.shot.findUnique({ where: { id: shot.id } })
-          if (!updatedShot?.imageData) continue
-
-          sendEvent("progress", {
-            stage: "videos",
-            status: "generating",
-            message: `正在生成第 ${i + 1}/${script.shots.length} 个视频...`,
-            current: i + 1,
-            total: script.shots.length,
-          })
-
-          try {
-            const match = updatedShot.imageData.match(/^data:([^;]+);base64,(.+)$/)
-            if (!match) continue
-
-            const [, mimeType, base64] = match
-            const videoResult = await generateShotVideo(
-              base64,
-              mimeType,
-              shot.descriptionEn || shot.description,
-              shot.duration,
-              project.aspectRatio
-            )
-            const clipData = `data:video/mp4;base64,${videoResult.videoBase64}`
-
-            await db.shot.update({
-              where: { id: shot.id },
-              data: { clipData, clipStatus: "done" },
-            })
-
-            sendEvent("shotVideo", { shotId: shot.id, order: shot.order })
-          } catch (err) {
-            console.error(`Shot ${shot.order} video failed:`, err)
-            await db.shot.update({
-              where: { id: shot.id },
-              data: { clipStatus: "failed" },
-            }).catch(() => {})
-            sendEvent("shotVideoError", { shotId: shot.id, order: shot.order, error: "视频生成失败" })
-          }
-        }
-
-        sendEvent("progress", { stage: "videos", status: "done", message: "视频生成完成" })
-
-        // === Done ===
+        // === Done (script + images) ===
+        // Video generation is now a separate step triggered by user
         await db.project.update({
           where: { id },
           data: { status: "COMPLETED" },
         })
 
-        sendEvent("complete", { message: "全部生成完成！" })
+        sendEvent("complete", {
+          message: "脚本和分镜图已生成完成！可以预览并选择生成视频。",
+        })
       } catch (err) {
         console.error("Generation error:", err)
-        sendEvent("error", { message: err instanceof Error ? err.message : "生成失败" })
+        sendEvent("error", {
+          message: err instanceof Error ? err.message : "生成失败",
+        })
 
-        await db.project.update({
-          where: { id },
-          data: { status: "FAILED" },
-        }).catch(() => {})
+        await db.project
+          .update({ where: { id }, data: { status: "FAILED" } })
+          .catch(() => {})
       } finally {
         controller.close()
       }

@@ -44,6 +44,9 @@ export default function GenerationPage() {
   const [error, setError] = useState<string | null>(null)
   const [generationStarted, setGenerationStarted] = useState(false)
   const startedRef = useRef(false)
+  const [videoGenerating, setVideoGenerating] = useState(false)
+  const [videoProgress, setVideoProgress] = useState<string | null>(null)
+  const [videosComplete, setVideosComplete] = useState(false)
 
   // Load project info
   useEffect(() => {
@@ -63,6 +66,66 @@ export default function GenerationPage() {
       })
       .catch(() => {})
   }, [projectId])
+
+  async function startVideoGeneration() {
+    setVideoGenerating(true)
+    setVideoProgress("正在启动视频生成...")
+
+    try {
+      const res = await fetch(`/api/projects/${projectId}/generate-videos`, {
+        method: "POST",
+      })
+
+      if (!res.ok || !res.body) {
+        setError("视频生成请求失败")
+        setVideoGenerating(false)
+        return
+      }
+
+      const reader = res.body.getReader()
+      const decoder = new TextDecoder()
+      let buffer = ""
+
+      while (true) {
+        const { done, value } = await reader.read()
+        if (done) break
+
+        buffer += decoder.decode(value, { stream: true })
+        const lines = buffer.split("\n\n")
+        buffer = lines.pop() || ""
+
+        for (const line of lines) {
+          if (!line.startsWith("data: ")) continue
+          try {
+            const event = JSON.parse(line.slice(6))
+            if (event.event === "progress") {
+              setVideoProgress(event.message)
+            } else if (event.event === "shotVideo") {
+              setShots((prev) =>
+                prev.map((s) =>
+                  s.id === event.shotId ? { ...s, clipData: "generated", clipStatus: "done" } : s
+                )
+              )
+              setVideoProgress(`已完成 ${event.current}/${event.total} 个视频`)
+            } else if (event.event === "shotVideoError") {
+              setShots((prev) =>
+                prev.map((s) =>
+                  s.id === event.shotId ? { ...s, clipStatus: "failed" } : s
+                )
+              )
+            } else if (event.event === "complete") {
+              setVideosComplete(true)
+              setVideoProgress(null)
+            }
+          } catch {}
+        }
+      }
+    } catch {
+      setError("视频生成连接断开")
+    } finally {
+      setVideoGenerating(false)
+    }
+  }
 
   function startGeneration() {
     if (startedRef.current) return
@@ -367,6 +430,57 @@ export default function GenerationPage() {
               </CardContent>
             </Card>
           ))}
+        </div>
+      )}
+
+      {/* Video generation section */}
+      {isComplete && shots.some((s) => s.imageData) && (
+        <div className="mt-6 rounded-xl border border-border bg-card p-5">
+          <div className="flex items-center justify-between">
+            <div>
+              <h3 className="text-sm font-semibold">
+                {videosComplete
+                  ? "✅ 视频生成完成"
+                  : videoGenerating
+                    ? "🎬 正在生成视频..."
+                    : "🎬 基于分镜图生成视频"}
+              </h3>
+              <p className="mt-1 text-xs text-muted-foreground">
+                {videosComplete
+                  ? "所有镜头视频已生成完成，进入编辑器查看"
+                  : videoGenerating
+                    ? videoProgress || "处理中..."
+                    : `将基于 ${shots.filter((s) => s.imageData).length} 张分镜图生成对应视频，预计 ${shots.filter((s) => s.imageData).length * 15}-${shots.filter((s) => s.imageData).length * 20} 秒`}
+              </p>
+            </div>
+            {!videoGenerating && !videosComplete && (
+              <Button
+                onClick={startVideoGeneration}
+                className="bg-gradient-to-r from-indigo-500 to-violet-500"
+              >
+                <Film className="mr-2 h-4 w-4" />
+                生成视频
+              </Button>
+            )}
+            {videoGenerating && (
+              <Button disabled>
+                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                生成中...
+              </Button>
+            )}
+          </div>
+          {videoGenerating && (
+            <Progress
+              value={
+                shots.length > 0
+                  ? (shots.filter((s) => s.clipData || s.clipStatus === "failed").length /
+                      shots.filter((s) => s.imageData).length) *
+                    100
+                  : 0
+              }
+              className="mt-3 h-1.5"
+            />
+          )}
         </div>
       )}
 
