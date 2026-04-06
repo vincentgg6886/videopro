@@ -5,100 +5,144 @@ import { useParams } from "next/navigation"
 import Link from "next/link"
 import {
   Download,
-  FileText,
-  ImageIcon,
   Film,
-  Users,
-  Package,
+  ImageIcon,
+  FileText,
   Loader2,
+  Check,
+  ArrowLeft,
   Play,
-  AlertCircle,
 } from "lucide-react"
-import { Card, CardContent } from "@/components/ui/card"
-import { Label } from "@/components/ui/label"
-import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select"
-import { cn } from "@/lib/utils"
+import { Card, CardContent } from "@/components/ui/card"
+import { Badge } from "@/components/ui/badge"
+import { Progress } from "@/components/ui/progress"
 
-const ADDITIONAL_ASSETS = [
-  { id: "storyboard", label: "分镜脚本 (PDF)", icon: FileText },
-  { id: "cover", label: "视频封面 (PNG)", icon: ImageIcon },
-  { id: "stills", label: "所有镜头静帧 (PNG)", icon: Film },
-  { id: "character", label: "人物素材包 (PNG)", icon: Users },
-  { id: "product", label: "产品素材 (PNG)", icon: Package },
-]
-
-interface ShotData {
-  id: string
+interface ShotExport {
   order: number
   shotType: string
   description: string
   voiceover: string | null
   duration: number
-  transition: string
+  hasImage: boolean
+  hasVideo: boolean
+  videoUrl: string | null
+  imageData: string | null
 }
 
-interface ProjectData {
-  id: string
-  name: string
-  duration: number
-  aspectRatio: string
-  status: string
-  scripts: {
+interface ExportData {
+  project: {
     id: string
-    shots: ShotData[]
-  }[]
+    name: string
+    duration: number
+    aspectRatio: string
+    style: string
+  }
+  shots: ShotExport[]
+  videoCount: number
+  totalShots: number
 }
 
 export default function ExportPage() {
   const params = useParams()
   const projectId = params.id as string
 
-  const [project, setProject] = useState<ProjectData | null>(null)
+  const [data, setData] = useState<ExportData | null>(null)
   const [loading, setLoading] = useState(true)
-  const [error, setError] = useState("")
-  const [resolution, setResolution] = useState("1080p")
+  const [downloading, setDownloading] = useState<number | null>(null)
+  const [downloadingAll, setDownloadingAll] = useState(false)
+  const [downloadedCount, setDownloadedCount] = useState(0)
 
   useEffect(() => {
-    async function fetchProject() {
-      try {
-        const res = await fetch(`/api/projects/${projectId}`)
-        if (!res.ok) throw new Error("加载失败")
-        const { data } = await res.json()
-        setProject(data)
-      } catch (err) {
-        setError(err instanceof Error ? err.message : "加载失败")
-      } finally {
-        setLoading(false)
-      }
-    }
-    fetchProject()
+    fetch(`/api/projects/${projectId}/export`)
+      .then((r) => r.json())
+      .then(({ data }) => setData(data))
+      .catch(() => {})
+      .finally(() => setLoading(false))
   }, [projectId])
 
-  function handleExport() {
-    alert("视频导出功能开发中，请等待视频生成 API 接入后使用")
+  async function downloadVideo(url: string, filename: string, shotOrder?: number) {
+    if (shotOrder !== undefined) setDownloading(shotOrder)
+    try {
+      const res = await fetch(url)
+      const blob = await res.blob()
+      const a = document.createElement("a")
+      a.href = URL.createObjectURL(blob)
+      a.download = filename
+      a.click()
+      URL.revokeObjectURL(a.href)
+    } catch {
+      alert("下载失败，请重试")
+    } finally {
+      setDownloading(null)
+    }
+  }
+
+  async function downloadAllVideos() {
+    if (!data) return
+    const videoShots = data.shots.filter((s) => s.hasVideo && s.videoUrl)
+    if (videoShots.length === 0) return
+
+    setDownloadingAll(true)
+    setDownloadedCount(0)
+
+    for (const shot of videoShots) {
+      try {
+        const res = await fetch(shot.videoUrl!)
+        const blob = await res.blob()
+        const a = document.createElement("a")
+        a.href = URL.createObjectURL(blob)
+        a.download = `${data.project.name}_镜头${shot.order}.mp4`
+        a.click()
+        URL.revokeObjectURL(a.href)
+        setDownloadedCount((prev) => prev + 1)
+        await new Promise((r) => setTimeout(r, 500))
+      } catch {
+        // Skip failed
+      }
+    }
+    setDownloadingAll(false)
+  }
+
+  function downloadStoryboard(shot: ShotExport) {
+    if (!shot.imageData) return
+    const a = document.createElement("a")
+    a.href = shot.imageData
+    a.download = `${data?.project.name || "项目"}_分镜${shot.order}.png`
+    a.click()
+  }
+
+  function downloadScript() {
+    if (!data) return
+    let text = `${data.project.name} — 分镜头脚本\n`
+    text += `时长: ${data.project.duration}s | 比例: ${data.project.aspectRatio} | 风格: ${data.project.style}\n`
+    text += `${"=".repeat(50)}\n\n`
+    for (const shot of data.shots) {
+      text += `【镜头 ${shot.order}】${shot.shotType} | ${shot.duration}s\n`
+      text += `画面: ${shot.description}\n`
+      if (shot.voiceover) text += `配音: ${shot.voiceover}\n`
+      text += `\n`
+    }
+    const blob = new Blob([text], { type: "text/plain;charset=utf-8" })
+    const a = document.createElement("a")
+    a.href = URL.createObjectURL(blob)
+    a.download = `${data.project.name}_脚本.txt`
+    a.click()
+    URL.revokeObjectURL(a.href)
   }
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center py-24">
-        <Loader2 className="h-8 w-8 animate-spin text-primary" />
-        <span className="ml-3 text-muted-foreground">加载项目数据...</span>
+      <div className="flex h-64 items-center justify-center">
+        <Loader2 className="h-6 w-6 animate-spin text-primary" />
       </div>
     )
   }
 
-  if (error || !project) {
+  if (!data) {
     return (
-      <div className="py-24 text-center">
-        <p className="text-red-400">{error || "项目不存在"}</p>
+      <div className="flex h-64 flex-col items-center justify-center">
+        <p className="text-red-400">项目不存在</p>
         <Button asChild className="mt-4" variant="ghost">
           <Link href="/dashboard">返回工作台</Link>
         </Button>
@@ -106,175 +150,161 @@ export default function ExportPage() {
     )
   }
 
-  const shotCount = project.scripts?.[0]?.shots?.length ?? 0
-  const totalDuration = project.scripts?.[0]?.shots?.reduce(
-    (sum, s) => sum + s.duration,
-    0
-  ) ?? project.duration
+  const videoShots = data.shots.filter((s) => s.hasVideo)
+  const imageShots = data.shots.filter((s) => s.hasImage)
 
   return (
     <>
-      <h1 className="text-2xl font-bold">导出视频</h1>
-      <p className="mt-1 text-sm text-muted-foreground">
-        {project.name} {totalDuration}s
-      </p>
-
-      <div className="mt-6 grid grid-cols-2 gap-6">
-        {/* Left: Video Preview */}
+      <div className="flex items-center gap-3">
+        <Link href={`/projects/${projectId}/edit`}>
+          <ArrowLeft className="h-5 w-5 text-muted-foreground hover:text-foreground" />
+        </Link>
         <div>
-          <Card className="overflow-hidden">
-            <CardContent className="p-0">
-              <div className="relative flex aspect-[9/16] max-h-[480px] items-center justify-center bg-gradient-to-br from-violet-900/30 to-indigo-900/30">
-                <div className="flex h-16 w-16 items-center justify-center rounded-full bg-white/10 backdrop-blur">
-                  <Play className="h-7 w-7 text-white" />
-                </div>
-              </div>
-              {/* Playback bar */}
-              <div className="flex items-center gap-3 border-t border-border px-4 py-2">
-                <Button variant="ghost" size="icon" className="h-7 w-7">
-                  <Play className="h-3.5 w-3.5" />
-                </Button>
-                <div className="h-1 flex-1 rounded-full bg-zinc-800">
-                  <div className="h-full w-1/3 rounded-full bg-primary" />
-                </div>
-                <span className="font-mono text-[10px] text-zinc-500">
-                  00:00 / {String(Math.floor(totalDuration / 60)).padStart(2, "0")}:
-                  {String(totalDuration % 60).padStart(2, "0")}
-                </span>
-              </div>
-            </CardContent>
-          </Card>
-          <div className="mt-2 flex items-center justify-center gap-3 text-xs text-muted-foreground">
-            <span>{shotCount} 个镜头</span>
-            <span>&middot;</span>
-            <span>{totalDuration}.0s</span>
-            <span>&middot;</span>
-            <span>{project.aspectRatio}</span>
-            <span>&middot;</span>
-            <span>1080p</span>
-          </div>
+          <h1 className="text-2xl font-bold">导出</h1>
+          <p className="mt-1 text-sm text-muted-foreground">
+            {data.project.name} — {data.project.duration}s · {data.project.aspectRatio}
+          </p>
         </div>
+      </div>
 
-        {/* Right: Export Settings */}
-        <div className="space-y-4">
-          {/* Video Export */}
-          <Card>
-            <CardContent className="space-y-4 p-6">
-              <h3 className="font-semibold">视频设置</h3>
+      {/* Stats */}
+      <div className="mt-6 grid grid-cols-3 gap-4">
+        <Card>
+          <CardContent className="flex items-center gap-3 p-4">
+            <Film className="h-5 w-5 text-primary" />
+            <div>
+              <p className="text-2xl font-bold">{videoShots.length}</p>
+              <p className="text-xs text-muted-foreground">个视频</p>
+            </div>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardContent className="flex items-center gap-3 p-4">
+            <ImageIcon className="h-5 w-5 text-primary" />
+            <div>
+              <p className="text-2xl font-bold">{imageShots.length}</p>
+              <p className="text-xs text-muted-foreground">张分镜图</p>
+            </div>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardContent className="flex items-center gap-3 p-4">
+            <Play className="h-5 w-5 text-primary" />
+            <div>
+              <p className="text-2xl font-bold">{data.project.duration}s</p>
+              <p className="text-xs text-muted-foreground">总时长</p>
+            </div>
+          </CardContent>
+        </Card>
+      </div>
 
+      {/* Download all */}
+      {videoShots.length > 0 && (
+        <Card className="mt-6">
+          <CardContent className="p-5">
+            <div className="flex items-center justify-between">
               <div>
-                <Label className="text-xs">分辨率</Label>
-                <div className="mt-2 space-y-2">
-                  <label
-                    className={cn(
-                      "flex cursor-pointer items-center gap-3 rounded-lg border px-4 py-3",
-                      resolution === "1080p"
-                        ? "border-primary bg-primary/5"
-                        : "border-border"
-                    )}
-                  >
-                    <input
-                      type="radio"
-                      name="resolution"
-                      value="1080p"
-                      checked={resolution === "1080p"}
-                      onChange={() => setResolution("1080p")}
-                      className="accent-indigo-500"
-                    />
-                    <span className="text-sm">1080p (1080x1920)</span>
-                  </label>
-                  <label className="flex cursor-not-allowed items-center gap-3 rounded-lg border border-border px-4 py-3 opacity-50">
-                    <input type="radio" name="resolution" disabled />
-                    <span className="text-sm">4K (2160x3840)</span>
-                    <Badge className="ml-auto bg-violet-500/10 text-[10px] text-violet-400">
-                      专业版
-                    </Badge>
-                  </label>
-                </div>
-              </div>
-
-              <div>
-                <Label className="text-xs">格式</Label>
-                <Select defaultValue="mp4">
-                  <SelectTrigger className="mt-1">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="mp4">MP4 (H.264)</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
-
-              <div>
-                <Label className="text-xs">画质</Label>
-                <div className="mt-2 flex items-center gap-3">
-                  <span className="text-[10px] text-zinc-500">更小体积</span>
-                  <input
-                    type="range"
-                    min="0"
-                    max="100"
-                    defaultValue="80"
-                    className="h-1.5 flex-1 appearance-none rounded-full bg-zinc-800 accent-indigo-500"
-                  />
-                  <span className="text-[10px] text-zinc-500">最佳画质</span>
-                </div>
-                <p className="mt-1 text-right text-xs text-muted-foreground">
-                  预计文件大小：约 24 MB
+                <h2 className="font-semibold">下载全部视频</h2>
+                <p className="mt-0.5 text-sm text-muted-foreground">
+                  {videoShots.length} 个镜头，1080p · {data.project.aspectRatio}
                 </p>
               </div>
-
-              {/* Export button */}
               <Button
-                className="w-full bg-gradient-to-r from-indigo-500 to-violet-500"
-                onClick={handleExport}
+                onClick={downloadAllVideos}
+                disabled={downloadingAll}
+                className="bg-gradient-to-r from-indigo-500 to-violet-500"
               >
-                <Download className="mr-2 h-4 w-4" />
-                导出视频
+                {downloadingAll ? (
+                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                ) : (
+                  <Download className="mr-2 h-4 w-4" />
+                )}
+                {downloadingAll ? `${downloadedCount}/${videoShots.length}` : "下载全部"}
               </Button>
+            </div>
+            {downloadingAll && (
+              <Progress value={(downloadedCount / videoShots.length) * 100} className="mt-3 h-1.5" />
+            )}
+          </CardContent>
+        </Card>
+      )}
 
-              <div className="flex items-center gap-2 rounded-lg border border-amber-500/30 bg-amber-500/5 px-4 py-3">
-                <AlertCircle className="h-4 w-4 shrink-0 text-amber-500" />
-                <p className="text-xs text-amber-400">
-                  视频导出功能开发中，请等待视频生成 API 接入后使用
-                </p>
-              </div>
-            </CardContent>
-          </Card>
-
-          {/* Additional Assets */}
-          <Card>
-            <CardContent className="space-y-3 p-6">
-              <h3 className="font-semibold">附加下载</h3>
-
-              <div className="flex items-center gap-2 rounded-lg border border-zinc-700/50 bg-zinc-800/30 px-4 py-3">
-                <AlertCircle className="h-4 w-4 shrink-0 text-zinc-500" />
-                <p className="text-xs text-zinc-400">
-                  素材下载功能开发中，敬请期待
-                </p>
-              </div>
-
-              {ADDITIONAL_ASSETS.map((asset) => (
-                <label
-                  key={asset.id}
-                  className="flex items-center gap-3 rounded-lg px-2 py-1.5 opacity-50"
-                >
-                  <input
-                    type="checkbox"
-                    disabled
-                    className="h-4 w-4 rounded accent-indigo-500"
-                  />
-                  <asset.icon className="h-4 w-4 text-zinc-500" />
-                  <span className="flex-1 text-sm">{asset.label}</span>
-                  <span className="text-xs text-zinc-500">开发中</span>
-                </label>
-              ))}
-
-              <Button variant="secondary" className="mt-2 w-full text-sm" disabled>
-                下载选中项
-              </Button>
-            </CardContent>
-          </Card>
+      {/* Per-shot downloads */}
+      <div className="mt-6">
+        <h2 className="mb-3 font-semibold">逐镜头下载</h2>
+        <div className="space-y-3">
+          {data.shots.map((shot) => (
+            <Card key={shot.order}>
+              <CardContent className="flex items-center gap-4 p-4">
+                <div className="h-14 w-24 shrink-0 overflow-hidden rounded-lg bg-zinc-900">
+                  {shot.imageData ? (
+                    <img src={shot.imageData} alt={`镜头 ${shot.order}`} className="h-full w-full object-cover" />
+                  ) : (
+                    <div className="flex h-full items-center justify-center">
+                      <Film className="h-4 w-4 text-zinc-700" />
+                    </div>
+                  )}
+                </div>
+                <div className="flex-1">
+                  <div className="flex items-center gap-2">
+                    <Badge variant="secondary" className="bg-primary/10 text-xs text-primary">
+                      镜头 {shot.order}
+                    </Badge>
+                    <span className="text-xs text-zinc-500">{shot.duration}s</span>
+                    {shot.hasVideo && (
+                      <Badge className="bg-emerald-500/10 text-[10px] text-emerald-500">
+                        <Check className="mr-0.5 h-3 w-3" />视频
+                      </Badge>
+                    )}
+                  </div>
+                  <p className="mt-1 line-clamp-1 text-xs text-zinc-400">{shot.description}</p>
+                </div>
+                <div className="flex gap-2">
+                  {shot.hasVideo && shot.videoUrl && (
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      disabled={downloading === shot.order}
+                      onClick={() => downloadVideo(shot.videoUrl!, `${data.project.name}_镜头${shot.order}.mp4`, shot.order)}
+                    >
+                      {downloading === shot.order ? <Loader2 className="mr-1 h-3 w-3 animate-spin" /> : <Film className="mr-1 h-3 w-3" />}
+                      视频
+                    </Button>
+                  )}
+                  {shot.hasImage && (
+                    <Button size="sm" variant="ghost" onClick={() => downloadStoryboard(shot)}>
+                      <ImageIcon className="mr-1 h-3 w-3" />分镜图
+                    </Button>
+                  )}
+                </div>
+              </CardContent>
+            </Card>
+          ))}
         </div>
+      </div>
+
+      {/* Script download */}
+      <div className="mt-6">
+        <h2 className="mb-3 font-semibold">其他</h2>
+        <Card className="cursor-pointer transition-colors hover:border-zinc-600" onClick={downloadScript}>
+          <CardContent className="flex items-center gap-3 p-4">
+            <FileText className="h-5 w-5 text-primary" />
+            <div>
+              <p className="text-sm font-medium">分镜头脚本</p>
+              <p className="text-xs text-muted-foreground">TXT 格式，含画面描述和配音文案</p>
+            </div>
+            <Download className="ml-auto h-4 w-4 text-zinc-500" />
+          </CardContent>
+        </Card>
+      </div>
+
+      <div className="mt-8 flex justify-between border-t border-border pt-4">
+        <Button variant="ghost" asChild>
+          <Link href={`/projects/${projectId}/edit`}>← 返回编辑器</Link>
+        </Button>
+        <Button variant="ghost" asChild>
+          <Link href="/dashboard">返回工作台</Link>
+        </Button>
       </div>
     </>
   )
