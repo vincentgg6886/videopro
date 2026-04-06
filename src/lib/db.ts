@@ -5,27 +5,18 @@ const globalForPrisma = globalThis as unknown as {
   prisma: PrismaClient | undefined
 }
 
-function getDbUrl(): string {
-  const envUrl = process.env.DATABASE_URL || ""
-
-  if (envUrl.startsWith("file:./") || envUrl.startsWith("file:dev")) {
-    const filename = envUrl.replace("file:", "").replace("./", "")
-    return `file:${process.cwd()}/${filename}`
+function createClient() {
+  const url = process.env.DATABASE_URL ?? "file:./prisma/dev.db"
+  // Convert relative file path to absolute for libsql
+  let dbUrl = url
+  if (url.startsWith("file:./") || url === "file:./dev.db") {
+    const filename = url.replace("file:", "").replace("./", "")
+    dbUrl = `file:${process.cwd()}/${filename}`
   }
-
-  if (envUrl.startsWith("file:/") || envUrl.startsWith("libsql://")) {
-    return envUrl
-  }
-
-  return `file:${process.cwd()}/prisma/dev.db`
-}
-
-function createPrismaClient() {
-  const url = getDbUrl()
-  const adapter = new PrismaLibSql({ url })
+  const adapter = new PrismaLibSql({ url: dbUrl })
   return new PrismaClient({ adapter })
 }
 
-export const db = globalForPrisma.prisma ?? createPrismaClient()
+export const db = globalForPrisma.prisma ?? createClient()
 
 if (process.env.NODE_ENV !== "production") globalForPrisma.prisma = db
