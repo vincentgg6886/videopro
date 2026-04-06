@@ -345,8 +345,9 @@ export async function generateShotVideo(
   const arkBase = "https://ark.cn-beijing.volces.com/api/v3"
   const model = "doubao-seedance-1-5-pro-251215"
 
-  // Duration: 5 or 10 seconds
-  const duration = durationSeconds >= 8 ? 10 : 5
+  // Duration: 5 or 10 seconds (default to 10 for maximum continuity)
+  const rawDur = Number(durationSeconds) || 10
+  const duration = rawDur >= 8 ? 10 : 5
   const ratio = aspectRatio === "16:9" ? "16:9" : "9:16"
 
   // Build content array
@@ -374,7 +375,7 @@ export async function generateShotVideo(
       "Content-Type": "application/json",
       Authorization: `Bearer ${arkApiKey}`,
     },
-    body: JSON.stringify({ model, content }),
+    body: JSON.stringify({ model, content, resolution: "1080p", ratio }),
   })
 
   if (!submitRes.ok) {
