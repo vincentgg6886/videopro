@@ -39,7 +39,9 @@ const SCENES = [
 ]
 
 const DURATIONS = [
+  { value: "10", label: "10s", subtitle: "短视频广告" },
   { value: "15", label: "15s", subtitle: "标准电梯广告" },
+  { value: "20", label: "20s", subtitle: "中等时长" },
   { value: "30", label: "30s", subtitle: "加长版" },
 ]
 
