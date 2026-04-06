@@ -6,7 +6,7 @@
     "dev": "next dev",
     "build": "prisma generate && next build",
     "postinstall": "prisma generate",
-    "start": "npx prisma db push --skip-generate --accept-data-loss && next start",
+    "start": "node node_modules/prisma/build/index.js db push --skip-generate --accept-data-loss && next start",
     "lint": "eslint",
     "format": "prettier --write \"src/**/*.{ts,tsx}\"",
     "format:check": "prettier --check \"src/**/*.{ts,tsx}\""
