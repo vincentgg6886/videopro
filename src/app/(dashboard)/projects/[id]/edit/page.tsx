@@ -60,6 +60,8 @@ export default function EditorPage() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState("")
   const [selectedShotId, setSelectedShotId] = useState<number>(1)
+  const [shots, setShots] = useState<Shot[]>([])
+  const [regenerating, setRegenerating] = useState<number | null>(null)
 
   useEffect(() => {
     async function fetchProject() {
@@ -102,8 +104,6 @@ export default function EditorPage() {
   }
 
   const rawShots = project.scripts?.[0]?.shots ?? []
-  const [shots, setShots] = useState<Shot[]>([])
-  const [regenerating, setRegenerating] = useState<number | null>(null)
 
   useEffect(() => {
     if (rawShots.length > 0 && shots.length === 0) {
