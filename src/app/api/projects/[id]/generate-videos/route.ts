@@ -88,10 +88,10 @@ export async function POST(
             project.aspectRatio
           )
 
-          const clipData = `data:video/mp4;base64,${videoResult.videoBase64}`
+          // Store the video URL directly (not base64)
           await db.shot.update({
             where: { id: shot.id },
-            data: { clipData, clipStatus: "done" },
+            data: { clipData: videoResult.videoUrl, clipStatus: "done" },
           })
 
           completed++

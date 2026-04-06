@@ -69,15 +69,14 @@ export async function POST(
           shot.duration,
           project.aspectRatio
         )
-        const clipData = `data:video/mp4;base64,${videoResult.videoBase64}`
 
         await db.shot.update({
           where: { id },
-          data: { clipData, clipStatus: "done" },
+          data: { clipData: videoResult.videoUrl, clipStatus: "done" },
         })
 
         return NextResponse.json({
-          data: { imageData, clipData, clipStatus: "done" },
+          data: { imageData, clipData: videoResult.videoUrl, clipStatus: "done" },
         })
       }
     }

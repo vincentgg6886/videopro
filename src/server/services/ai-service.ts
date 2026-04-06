@@ -336,94 +336,88 @@ export async function generateShotVideo(
   description: string,
   durationSeconds: number,
   aspectRatio: string = "9:16"
-): Promise<{ videoBase64: string }> {
-  const genai = getGenAI()
-
-  // Always use 8 seconds for maximum video quality and continuity.
-  // Veo only accepts even integers (4, 6, 8). Using 8 gives the most
-  // coherent video per shot, reducing the number of cuts needed.
-  const veoDuration = 8
-
-  const safeDescription = description + ". Cinematic commercial footage, shot on RED camera, natural lighting, shallow depth of field, film grain, muted color grading. This is a fictional advertising character."
-
-  // Try image-to-video first, fall back to text-to-video if content filtered
-  async function attemptVideoGeneration(useImage: boolean) {
-    const params: Record<string, unknown> = {
-      model: "veo-3.0-generate-001",
-      prompt: safeDescription,
-      config: {
-        aspectRatio: aspectRatio === "16:9" ? "16:9" : "9:16",
-        durationSeconds: veoDuration,
-      },
-    }
-
-    if (useImage) {
-      params.image = {
-        imageBytes: imageBase64,
-        mimeType: imageMimeType,
-      }
-    }
-
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    let operation = await genai.models.generateVideos(params as any)
-
-    const maxWait = 300000
-    const pollInterval = 10000
-    let waited = 0
-
-    while (!operation.done && waited < maxWait) {
-      await new Promise((resolve) => setTimeout(resolve, pollInterval))
-      waited += pollInterval
-      operation = await genai.operations.getVideosOperation({ operation })
-    }
-
-    if (!operation.done) {
-      throw new Error("视频生成超时（5分钟）")
-    }
-
-    const videos = operation.response?.generatedVideos
-    if (!videos || videos.length === 0) {
-      const response = JSON.stringify(operation.response) || ""
-      if (response.includes("raiMediaFiltered") || response.includes("celebrity")) {
-        throw new Error("CONTENT_FILTERED")
-      }
-      throw new Error("Veo 未返回视频数据")
-    }
-
-    return videos
+): Promise<{ videoUrl: string }> {
+  const arkApiKey = process.env.ARK_API_KEY
+  if (!arkApiKey) {
+    throw new Error("ARK_API_KEY 环境变量未设置")
   }
 
-  let videos
-  try {
-    // First try: image-to-video
-    videos = await attemptVideoGeneration(true)
-  } catch (err) {
-    if (err instanceof Error && err.message === "CONTENT_FILTERED") {
-      console.log("Image-to-video filtered, falling back to text-to-video...")
-      // Second try: text-to-video (no image reference, avoids celebrity detection)
-      videos = await attemptVideoGeneration(false)
-    } else {
-      throw err
-    }
+  const arkBase = "https://ark.cn-beijing.volces.com/api/v3"
+  const model = "doubao-seedance-1-5-pro-251215"
+
+  // Duration: 5 or 10 seconds
+  const duration = durationSeconds >= 8 ? 10 : 5
+  const ratio = aspectRatio === "16:9" ? "16:9" : "9:16"
+
+  // Build content array
+  const content: Array<Record<string, unknown>> = [
+    {
+      type: "text",
+      text: `${description}. Cinematic commercial footage, natural lighting, film-like color grading --duration ${duration} --camerafixed false --watermark false`,
+    },
+  ]
+
+  // Add image for image-to-video
+  if (imageBase64) {
+    // Convert base64 to data URL for the API
+    const dataUrl = `data:${imageMimeType};base64,${imageBase64}`
+    content.push({
+      type: "image_url",
+      image_url: { url: dataUrl },
+    })
   }
 
-  // Get video file
-  const videoFile = videos[0].video
-  if (!videoFile?.uri) {
-    throw new Error("视频文件无 URI")
-  }
-
-  const apiKey = process.env.GOOGLE_API_KEY!
-  const videoResponse = await fetch(videoFile.uri, {
-    headers: { "x-goog-api-key": apiKey },
+  // Submit task
+  const submitRes = await fetch(`${arkBase}/contents/generations/tasks`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${arkApiKey}`,
+    },
+    body: JSON.stringify({ model, content }),
   })
-  if (!videoResponse.ok) {
-    throw new Error(`视频下载失败: ${videoResponse.status}`)
-  }
-  const videoBuffer = await videoResponse.arrayBuffer()
-  const videoBase64 = Buffer.from(videoBuffer).toString("base64")
 
-  return { videoBase64 }
+  if (!submitRes.ok) {
+    const errBody = await submitRes.text()
+    throw new Error(`Seedance 任务提交失败: ${errBody.slice(0, 200)}`)
+  }
+
+  const { id: taskId } = await submitRes.json()
+  if (!taskId) {
+    throw new Error("Seedance 未返回任务 ID")
+  }
+
+  // Poll until complete (max 5 minutes)
+  const maxWait = 300000
+  const pollInterval = 10000
+  let waited = 0
+
+  while (waited < maxWait) {
+    await new Promise((resolve) => setTimeout(resolve, pollInterval))
+    waited += pollInterval
+
+    const statusRes = await fetch(`${arkBase}/contents/generations/tasks/${taskId}`, {
+      headers: { Authorization: `Bearer ${arkApiKey}` },
+    })
+
+    if (!statusRes.ok) continue
+
+    const task = await statusRes.json()
+
+    if (task.status === "succeeded") {
+      const videoUrl = task.content?.video_url
+      if (!videoUrl) {
+        throw new Error("Seedance 任务成功但无视频 URL")
+      }
+      return { videoUrl }
+    }
+
+    if (task.status === "failed") {
+      throw new Error("Seedance 视频生成失败")
+    }
+  }
+
+  throw new Error("Seedance 视频生成超时（5分钟）")
 }
 
 export interface GeneratedImage {
