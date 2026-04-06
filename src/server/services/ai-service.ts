@@ -333,9 +333,11 @@ export async function generateShotVideo(
 ): Promise<{ videoBase64: string }> {
   const genai = getGenAI()
 
-  // Veo accepts integer 4-8 seconds only. Clamp and round.
-  const rawDuration = Number(durationSeconds) || 5
-  const veoDuration = Math.min(Math.max(Math.round(rawDuration), 4), 8)
+  // Veo only accepts EVEN integers: 4, 6, or 8 seconds.
+  const rawDuration = Number(durationSeconds) || 6
+  const clamped = Math.min(Math.max(Math.round(rawDuration), 4), 8)
+  // Round to nearest even number (4, 6, or 8)
+  const veoDuration = clamped % 2 === 0 ? clamped : clamped + 1 > 8 ? clamped - 1 : clamped + 1
 
   // Add note to avoid celebrity detection trigger
   const safeDescription = description + ". This is a fictional character in a commercial advertisement, not a real celebrity or public figure."
