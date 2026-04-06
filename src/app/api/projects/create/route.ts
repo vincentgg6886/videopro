@@ -1,8 +1,6 @@
 import { NextRequest, NextResponse } from "next/server"
 import { auth } from "@/lib/auth"
 import { db } from "@/lib/db"
-import { generateScript, generateShotImage, generateShotVideo } from "@/server/services/ai-service"
-import type { ProductBrief } from "@/server/services/ai-service"
 import { z } from "zod/v4"
 
 const createProjectBodySchema = z.object({
@@ -74,139 +72,45 @@ export async function POST(req: NextRequest) {
     promoText,
   } = parsed.data
 
-  // Generate script with AI first (before creating DB records)
-  const productBrief: ProductBrief = {
-    category: productCategory || "",
-    productName: productName || "",
-    sellingPoints: sellingPoints,
-    targetAudience: targetAudience || "",
-  }
-
-  const characterLabel =
-    characterMode === "custom"
-      ? characterDesc
-      : characterMode === "ai" && selectedCharId
-        ? `AI推荐角色${selectedCharId}`
-        : undefined
-
-  let scriptResult
+  // Quick create — just save to DB with GENERATING status, return immediately
   try {
-    scriptResult = await generateScript(productBrief, {
-      adScene,
-      duration,
-      aspectRatio,
-      style,
-      characterDesc: characterLabel,
-      slogan,
-      promoText,
-    })
-  } catch (err) {
-    const message =
-      err instanceof Error ? err.message : "AI 脚本生成失败"
-    return NextResponse.json({ error: message }, { status: 502 })
-  }
-
-  // Build references for shot generation
-  const charRef = characterRefBase64 && characterRefMimeType
-    ? { base64: characterRefBase64, mimeType: characterRefMimeType }
-    : undefined
-
-  // Use all product images as references (up to 4 for Gemini limit)
-  const productRefs = productImages.slice(0, 4)
-
-  // Generate shot images (best effort — don't fail the whole request if one image fails)
-  const shotImages: Record<number, string> = {}
-  for (const shot of scriptResult.shots) {
-    try {
-      const img = await generateShotImage(shot.descriptionEn || shot.description, shot.shotType, aspectRatio, shot.duration, charRef, productRefs)
-      shotImages[shot.order] = `data:${img.mimeType};base64,${img.base64}`
-    } catch (err) {
-      console.error(`Shot ${shot.order} image generation failed:`, err)
-      // Continue without image for this shot
-    }
-  }
-
-  // Generate shot videos from images via Veo (best effort)
-  const shotVideos: Record<number, string> = {}
-  for (const shot of scriptResult.shots) {
-    const imgDataUrl = shotImages[shot.order]
-    if (!imgDataUrl) continue
-
-    try {
-      // Extract base64 and mimeType from data URL
-      const match = imgDataUrl.match(/^data:([^;]+);base64,(.+)$/)
-      if (!match) continue
-
-      const [, mimeType, base64] = match
-      const videoResult = await generateShotVideo(
-        base64,
-        mimeType,
-        shot.descriptionEn || shot.description,
-        shot.duration,
-        aspectRatio
-      )
-      shotVideos[shot.order] = `data:video/mp4;base64,${videoResult.videoBase64}`
-    } catch (err) {
-      console.error(`Shot ${shot.order} video generation failed:`, err)
-      // Continue without video for this shot
-    }
-  }
-
-  // Create project + script + shots in a single transaction
-  try {
-    const result = await db.$transaction(async (tx) => {
-      const project = await tx.project.create({
-        data: {
-          userId,
-          name: productName || "未命名项目",
-          status: "COMPLETED",
-          adScene,
-          duration,
-          aspectRatio,
-          style,
-          productCategory,
-          productName,
-          sellingPoints: JSON.stringify(sellingPoints),
-          targetAudience,
-          characterMode,
-          characterId: selectedCharId,
-          characterDesc,
-          logoUrl: logoUploaded ? "placeholder" : null,
-          brandColor: primaryColor,
-          brandColor2: secondaryColor,
-          slogan,
-          promoText,
-        },
-      })
-
-      const script = await tx.creativeScript.create({
-        data: {
-          projectId: project.id,
-          shots: {
-            create: scriptResult.shots.map((shot) => ({
-              order: shot.order,
-              shotType: shot.shotType,
-              description: shot.description,
-              descriptionEn: shot.descriptionEn || null,
-              voiceover: shot.voiceover,
-              duration: shot.duration,
-              transition: shot.transition,
-              imageData: shotImages[shot.order] || null,
-              clipData: shotVideos[shot.order] || null,
-            })),
-          },
-        },
-        include: { shots: true },
-      })
-
-      return { projectId: project.id, scriptId: script.id }
+    const project = await db.project.create({
+      data: {
+        userId,
+        name: productName || "未命名项目",
+        status: "GENERATING",
+        adScene,
+        duration,
+        aspectRatio,
+        style,
+        productCategory,
+        productName,
+        sellingPoints: JSON.stringify(sellingPoints),
+        targetAudience,
+        characterMode,
+        characterId: selectedCharId,
+        characterDesc,
+        logoUrl: logoUploaded ? "uploaded" : null,
+        brandColor: primaryColor,
+        brandColor2: secondaryColor,
+        slogan,
+        promoText,
+      },
     })
 
-    return NextResponse.json({ data: result }, { status: 201 })
+    return NextResponse.json({
+      data: {
+        projectId: project.id,
+        // Pass references back so generate API can use them
+        refs: {
+          productImages: productImages.slice(0, 4),
+          characterRef: characterRefBase64 && characterRefMimeType
+            ? { base64: characterRefBase64, mimeType: characterRefMimeType }
+            : null,
+        },
+      },
+    }, { status: 201 })
   } catch {
-    return NextResponse.json(
-      { error: "项目创建失败，请重试" },
-      { status: 500 }
-    )
+    return NextResponse.json({ error: "项目创建失败" }, { status: 500 })
   }
 }

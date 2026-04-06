@@ -1,24 +1,20 @@
 "use client"
 
-import { useEffect, useState } from "react"
+import { useEffect, useState, useRef } from "react"
 import { useParams } from "next/navigation"
-import { ArrowRight, Loader2 } from "lucide-react"
 import Link from "next/link"
+import { ArrowRight, Loader2, Check, AlertCircle, Film, ImageIcon, FileText } from "lucide-react"
 import { Progress } from "@/components/ui/progress"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
-import {
-  PipelineStages,
-  MOCK_STAGES,
-} from "@/components/features/generation/pipeline-stages"
-import { LivePreview } from "@/components/features/generation/live-preview"
 
 interface ShotData {
   id: string
   order: number
   shotType: string
   description: string
+  descriptionEn: string | null
   voiceover: string | null
   duration: number
   transition: string
@@ -26,186 +22,260 @@ interface ShotData {
   clipData: string | null
 }
 
-interface ProjectData {
-  id: string
-  name: string
-  duration: number
-  aspectRatio: string
+interface StageInfo {
+  stage: string
   status: string
-  scripts: {
-    id: string
-    shots: ShotData[]
-  }[]
+  message: string
+  current?: number
+  total?: number
 }
 
 export default function GenerationPage() {
   const params = useParams()
   const projectId = params.id as string
-  const [project, setProject] = useState<ProjectData | null>(null)
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState("")
 
+  const [projectName, setProjectName] = useState("加载中...")
+  const [projectDuration, setProjectDuration] = useState(15)
+  const [shots, setShots] = useState<ShotData[]>([])
+  const [currentStage, setCurrentStage] = useState<StageInfo | null>(null)
+  const [stageHistory, setStageHistory] = useState<StageInfo[]>([])
+  const [isComplete, setIsComplete] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+  const [generationStarted, setGenerationStarted] = useState(false)
+  const startedRef = useRef(false)
+
+  // Load project info
   useEffect(() => {
-    async function fetchProject() {
-      try {
-        const res = await fetch(`/api/projects/${projectId}`)
-        if (!res.ok) throw new Error("加载失败")
-        const { data } = await res.json()
-        setProject(data)
-      } catch (err) {
-        setError(err instanceof Error ? err.message : "加载失败")
-      } finally {
-        setLoading(false)
-      }
-    }
-    fetchProject()
+    fetch(`/api/projects/${projectId}`)
+      .then((r) => r.json())
+      .then(({ data }) => {
+        if (data) {
+          setProjectName(data.name)
+          setProjectDuration(data.duration)
+          // If project already has scripts, it's already generated
+          if (data.scripts?.[0]?.shots?.length > 0) {
+            setShots(data.scripts[0].shots)
+            setIsComplete(data.status === "COMPLETED")
+            setGenerationStarted(true)
+          }
+        }
+      })
+      .catch(() => {})
   }, [projectId])
 
-  if (loading) {
-    return (
-      <div className="flex items-center justify-center py-24">
-        <Loader2 className="h-8 w-8 animate-spin text-primary" />
-        <span className="ml-3 text-muted-foreground">加载项目数据...</span>
-      </div>
-    )
-  }
+  // Start generation via SSE
+  useEffect(() => {
+    if (generationStarted || startedRef.current) return
+    if (shots.length > 0) return // Already has data
 
-  if (error || !project) {
-    return (
-      <div className="py-24 text-center">
-        <p className="text-red-400">{error || "项目不存在"}</p>
-        <Button asChild className="mt-4" variant="ghost">
-          <Link href="/dashboard">返回工作台</Link>
-        </Button>
-      </div>
-    )
-  }
+    // Check if this is a new project needing generation
+    const refsJson = typeof window !== "undefined"
+      ? sessionStorage.getItem(`project-refs-${projectId}`)
+      : null
 
-  const shots = project.scripts?.[0]?.shots || []
-  const isCompleted = project.status === "COMPLETED"
+    if (!refsJson) return // No refs = not a new project, just viewing
 
-  // Build stages based on real status
-  const stages = MOCK_STAGES.map((stage) => {
-    if (stage.id === "analysis" || stage.id === "script") {
-      return { ...stage, status: "completed" as const, detail: "已完成" }
-    }
-    if (stage.id === "assets" || stage.id === "postprod") {
-      return {
-        ...stage,
-        status: "pending" as const,
-        detail: "等待视频生成 API 接入",
-        subDetail: undefined,
+    startedRef.current = true
+    setGenerationStarted(true)
+    const refs = JSON.parse(refsJson)
+    sessionStorage.removeItem(`project-refs-${projectId}`)
+
+    const controller = new AbortController()
+
+    fetch(`/api/projects/${projectId}/generate`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        productImages: refs.productImages,
+        characterRef: refs.characterRef,
+      }),
+      signal: controller.signal,
+    }).then(async (res) => {
+      if (!res.ok || !res.body) {
+        setError("生成请求失败")
+        return
       }
-    }
-    return stage
-  })
+
+      const reader = res.body.getReader()
+      const decoder = new TextDecoder()
+      let buffer = ""
+
+      while (true) {
+        const { done, value } = await reader.read()
+        if (done) break
+
+        buffer += decoder.decode(value, { stream: true })
+        const lines = buffer.split("\n\n")
+        buffer = lines.pop() || ""
+
+        for (const line of lines) {
+          if (!line.startsWith("data: ")) continue
+          try {
+            const event = JSON.parse(line.slice(6))
+
+            if (event.event === "progress") {
+              setCurrentStage(event)
+              if (event.status === "done") {
+                setStageHistory((prev) => [...prev, event])
+              }
+            } else if (event.event === "shots") {
+              setShots(event.shots)
+            } else if (event.event === "shotImage") {
+              setShots((prev) =>
+                prev.map((s) =>
+                  s.id === event.shotId ? { ...s, imageData: event.imageData } : s
+                )
+              )
+            } else if (event.event === "shotVideo") {
+              setShots((prev) =>
+                prev.map((s) =>
+                  s.id === event.shotId ? { ...s, clipData: "generated" } : s
+                )
+              )
+            } else if (event.event === "complete") {
+              setIsComplete(true)
+              setCurrentStage(null)
+            } else if (event.event === "error") {
+              setError(event.message)
+            }
+          } catch {}
+        }
+      }
+    }).catch((err) => {
+      if (err.name !== "AbortError") {
+        setError("连接断开，请刷新页面")
+      }
+    })
+
+    return () => controller.abort()
+  }, [projectId, generationStarted, shots.length])
+
+  // Calculate progress
+  const totalSteps = shots.length > 0 ? 1 + shots.length + shots.length : 3
+  const completedImages = shots.filter((s) => s.imageData).length
+  const completedVideos = shots.filter((s) => s.clipData).length
+  const completedSteps = (stageHistory.some((s) => s.stage === "script") ? 1 : 0) + completedImages + completedVideos
+  const progressPercent = totalSteps > 0 ? Math.round((completedSteps / totalSteps) * 100) : 0
 
   return (
     <>
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-xl font-bold">
-            {project.name} — 电梯广告 {project.duration}s
-          </h1>
-          <div className="mt-1 flex items-center gap-2">
-            <Badge
-              className={
-                isCompleted
-                  ? "bg-emerald-500/10 text-emerald-500"
-                  : "bg-amber-500/10 text-amber-500"
-              }
-            >
-              {isCompleted ? "脚本已生成" : "生成中..."}
-            </Badge>
-          </div>
+          <h1 className="text-xl font-bold">{projectName} — 电梯广告 {projectDuration}s</h1>
+          <Badge className={isComplete ? "mt-1 bg-emerald-500/10 text-emerald-500" : error ? "mt-1 bg-red-500/10 text-red-500" : "mt-1 bg-amber-500/10 text-amber-500"}>
+            {isComplete ? "生成完成" : error ? "生成失败" : "生成中..."}
+          </Badge>
         </div>
       </div>
 
-      {/* Overall progress */}
-      <Progress value={isCompleted ? 50 : 30} className="mt-3 h-1" />
+      {/* Progress bar */}
+      <Progress value={isComplete ? 100 : progressPercent} className="mt-3 h-2" />
       <p className="mt-1 text-xs text-muted-foreground">
-        {isCompleted
-          ? "Stage 1-2 已完成（产品分析 + 脚本生成），Stage 3-4 等待视频生成 API 接入"
-          : "正在生成中..."}
+        {isComplete
+          ? "全部生成完成！可以进入编辑器查看。"
+          : currentStage?.message || "准备中..."}
       </p>
 
-      {/* Pipeline */}
-      <div className="mt-8 rounded-xl border border-border bg-card p-6">
-        <PipelineStages stages={stages} />
+      {error && (
+        <div className="mt-3 flex items-center gap-2 rounded-lg bg-red-500/10 px-4 py-2 text-sm text-red-400">
+          <AlertCircle className="h-4 w-4 shrink-0" />
+          {error}
+        </div>
+      )}
+
+      {/* Pipeline stages */}
+      <div className="mt-6 grid grid-cols-3 gap-4">
+        <StageCard
+          icon={FileText}
+          title="分镜头脚本"
+          status={
+            stageHistory.some((s) => s.stage === "script")
+              ? "done"
+              : currentStage?.stage === "script"
+                ? "generating"
+                : "pending"
+          }
+          detail={
+            stageHistory.find((s) => s.stage === "script")?.message ||
+            (currentStage?.stage === "script" ? currentStage.message : "等待中")
+          }
+        />
+        <StageCard
+          icon={ImageIcon}
+          title="分镜头图片"
+          status={
+            stageHistory.some((s) => s.stage === "images")
+              ? "done"
+              : currentStage?.stage === "images"
+                ? "generating"
+                : "pending"
+          }
+          detail={
+            stageHistory.find((s) => s.stage === "images")?.message ||
+            (currentStage?.stage === "images" ? currentStage.message : "等待中")
+          }
+          progress={currentStage?.stage === "images" ? { current: currentStage.current || 0, total: currentStage.total || 1 } : undefined}
+        />
+        <StageCard
+          icon={Film}
+          title="视频生成"
+          status={
+            stageHistory.some((s) => s.stage === "videos")
+              ? "done"
+              : currentStage?.stage === "videos"
+                ? "generating"
+                : "pending"
+          }
+          detail={
+            stageHistory.find((s) => s.stage === "videos")?.message ||
+            (currentStage?.stage === "videos" ? currentStage.message : "等待中")
+          }
+          progress={currentStage?.stage === "videos" ? { current: currentStage.current || 0, total: currentStage.total || 1 } : undefined}
+        />
       </div>
 
-      {/* Real shot list */}
+      {/* Shots grid */}
       {shots.length > 0 && (
-        <div className="mt-6 grid grid-cols-5 gap-6">
-          <div className="col-span-3 space-y-3">
-            <Card>
-              <CardContent className="p-4">
-                <h3 className="mb-3 flex items-center gap-2 text-sm font-semibold">
-                  <span className="text-emerald-500">✓</span>
-                  AI 生成的分镜头脚本 — {shots.length} 个镜头
-                </h3>
-                <div className="space-y-2">
-                  {shots.map((shot) => (
-                    <div
-                      key={shot.id}
-                      className="rounded-lg bg-zinc-900/60 p-3"
-                    >
-                      <div className="flex items-center gap-2">
-                        <Badge
-                          variant="secondary"
-                          className="bg-primary/10 text-xs text-primary"
-                        >
-                          镜头 {shot.order}
-                        </Badge>
-                        <Badge
-                          variant="secondary"
-                          className="bg-zinc-800 text-xs text-zinc-400"
-                        >
-                          {shot.shotType}
-                        </Badge>
-                        <span className="text-xs text-zinc-500">
-                          {shot.duration}s
-                        </span>
-                        <Badge
-                          variant="secondary"
-                          className="bg-zinc-800 text-xs text-zinc-500"
-                        >
-                          {shot.transition}
-                        </Badge>
-                      </div>
-                      {shot.clipData ? (
-                        <video
-                          src={shot.clipData}
-                          className="mt-2 w-full rounded-lg"
-                          controls
-                          muted
-                          loop
-                        />
-                      ) : shot.imageData ? (
-                        <img
-                          src={shot.imageData}
-                          alt={`镜头 ${shot.order}`}
-                          className="mt-2 w-full rounded-lg"
-                        />
-                      ) : null}
-                      <p className="mt-1.5 text-xs text-zinc-300">
-                        {shot.description}
-                      </p>
-                      {shot.voiceover && (
-                        <p className="mt-1 text-xs italic text-zinc-500">
-                          配音：{shot.voiceover}
-                        </p>
-                      )}
+        <div className="mt-6">
+          <h3 className="mb-3 text-sm font-semibold">
+            分镜头 — {shots.length} 个镜头
+          </h3>
+          <div className="grid grid-cols-5 gap-3">
+            {shots.map((shot) => (
+              <Card key={shot.id} className="overflow-hidden">
+                <div className="aspect-video bg-zinc-900">
+                  {shot.imageData ? (
+                    <img src={shot.imageData} alt={`镜头 ${shot.order}`} className="h-full w-full object-cover" />
+                  ) : (
+                    <div className="flex h-full items-center justify-center">
+                      <Loader2 className="h-5 w-5 animate-spin text-zinc-600" />
                     </div>
-                  ))}
+                  )}
                 </div>
-              </CardContent>
-            </Card>
-          </div>
-
-          <div className="col-span-2">
-            <LivePreview />
+                <CardContent className="p-2">
+                  <div className="flex items-center justify-between">
+                    <Badge variant="secondary" className="bg-primary/10 text-[10px] text-primary">
+                      镜头 {shot.order}
+                    </Badge>
+                    <span className="text-[10px] text-zinc-500">{shot.duration}s</span>
+                  </div>
+                  <p className="mt-1 line-clamp-2 text-[10px] text-zinc-400">
+                    {shot.description}
+                  </p>
+                  {shot.voiceover && (
+                    <p className="mt-0.5 line-clamp-1 text-[10px] italic text-zinc-500">
+                      {shot.voiceover}
+                    </p>
+                  )}
+                  {shot.clipData && (
+                    <Badge variant="secondary" className="mt-1 bg-emerald-500/10 text-[9px] text-emerald-500">
+                      视频已生成
+                    </Badge>
+                  )}
+                </CardContent>
+              </Card>
+            ))}
           </div>
         </div>
       )}
@@ -215,7 +285,7 @@ export default function GenerationPage() {
         <Button variant="ghost" asChild>
           <Link href="/dashboard">返回工作台</Link>
         </Button>
-        {isCompleted ? (
+        {isComplete ? (
           <Button asChild>
             <Link href={`/projects/${projectId}/edit`}>
               进入编辑器
@@ -224,11 +294,49 @@ export default function GenerationPage() {
           </Button>
         ) : (
           <Button disabled>
-            进入编辑器
-            <ArrowRight className="ml-2 h-4 w-4" />
+            <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+            生成中...
           </Button>
         )}
       </div>
     </>
+  )
+}
+
+function StageCard({
+  icon: Icon,
+  title,
+  status,
+  detail,
+  progress,
+}: {
+  icon: React.ElementType
+  title: string
+  status: "pending" | "generating" | "done"
+  detail: string
+  progress?: { current: number; total: number }
+}) {
+  return (
+    <Card className={status === "generating" ? "border-primary/30" : ""}>
+      <CardContent className="p-4">
+        <div className="flex items-center gap-2">
+          {status === "done" ? (
+            <Check className="h-4 w-4 text-emerald-500" />
+          ) : status === "generating" ? (
+            <Loader2 className="h-4 w-4 animate-spin text-primary" />
+          ) : (
+            <Icon className="h-4 w-4 text-zinc-500" />
+          )}
+          <span className="text-sm font-semibold">{title}</span>
+        </div>
+        <p className="mt-1 text-xs text-muted-foreground">{detail}</p>
+        {progress && (
+          <Progress
+            value={(progress.current / progress.total) * 100}
+            className="mt-2 h-1"
+          />
+        )}
+      </CardContent>
+    </Card>
   )
 }

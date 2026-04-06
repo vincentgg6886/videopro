@@ -287,15 +287,20 @@ export default function ConfirmPage() {
                 }),
               })
               if (!res.ok) {
-                const data = await res.json()
-                throw new Error(data.error || "创建失败")
+                let errMsg = "创建失败"
+                try { const d = await res.json(); errMsg = d.error || errMsg } catch {}
+                throw new Error(errMsg)
               }
               const { data } = await res.json()
+
+              // Store refs in sessionStorage for generate page to use
+              sessionStorage.setItem(`project-refs-${data.projectId}`, JSON.stringify(data.refs))
+
               resetWizard()
+              // Redirect immediately — AI generation happens on the generate page
               router.push(`/projects/${data.projectId}/generate`)
             } catch (err) {
               setError(err instanceof Error ? err.message : "创建失败，请重试")
-            } finally {
               setGenerating(false)
             }
           }}
