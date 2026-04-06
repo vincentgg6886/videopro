@@ -221,21 +221,42 @@ Rules:
 export async function generateShotImage(
   shotDescription: string,
   shotType: string,
-  aspectRatio: string = "9:16"
+  aspectRatio: string = "9:16",
+  duration: number = 3
 ): Promise<{ base64: string; mimeType: string }> {
-  const arMap: Record<string, string> = {
-    "9:16": "9:16",
-    "16:9": "16:9",
+  // Determine grid size based on shot duration
+  // 2-3s → 4 frames (2x2), 4-5s → 9 frames (3x3), 6s+ → 16 frames (4x4)
+  let gridCols: number
+  let gridRows: number
+  if (duration <= 3) {
+    gridCols = 2
+    gridRows = 2
+  } else if (duration <= 5) {
+    gridCols = 3
+    gridRows = 3
+  } else {
+    gridCols = 4
+    gridRows = 4
   }
+  const totalFrames = gridCols * gridRows
 
-  const prompt = `Generate a high-quality storyboard frame for a TV commercial advertisement.
+  const prompt = `You are a professional film storyboard designer. Generate a single 16:9 storyboard grid image for a TV commercial shot.
 
 Scene description: ${shotDescription}
 Shot type: ${shotType}
+Duration: ${duration} seconds
 
-Style: Photorealistic, professional commercial photography, cinematic lighting, high production value.
-This is a single storyboard frame — generate a still image, NOT text or diagrams.
-Do NOT include any text, watermarks, or labels on the image.`
+Requirements:
+- Create a ${gridCols}x${gridRows} grid (${totalFrames} frames total) in a single 16:9 image
+- Reading order: left-to-right, top-to-bottom (frame 1 at top-left, frame ${totalFrames} at bottom-right)
+- NO gaps, NO borders, NO margins between frames — frames are seamlessly connected
+- Each frame must be exactly the same size and proportion
+- The ${totalFrames} frames represent the animation sequence of this ${duration}-second shot
+- Maintain continuity across all frames: same characters, same costumes, same scene
+- Vary camera angles smoothly between frames (e.g., close-up → medium → wide)
+- Show progressive motion/action across frames
+- Style: Photorealistic, cinematic lighting, professional commercial photography
+- Do NOT include any text, numbers, labels, or watermarks on the image`
 
   const genai = getGenAI()
   const response = await genai.models.generateContent({
@@ -244,7 +265,7 @@ Do NOT include any text, watermarks, or labels on the image.`
     config: {
       responseModalities: ["TEXT", "IMAGE"],
       imageConfig: {
-        aspectRatio: arMap[aspectRatio] || "9:16",
+        aspectRatio: "16:9",
       },
     },
   })
@@ -319,13 +340,6 @@ export async function generateShotVideo(
   const videoFile = videos[0].video
   if (!videoFile?.uri) {
     throw new Error("视频文件无 URI")
-  }
-
-  // Download video via SDK
-  try {
-    await genai.files.download({ file: videoFile })
-  } catch {
-    // SDK download may not return usable data, try direct fetch
   }
 
   const apiKey = process.env.GOOGLE_API_KEY!

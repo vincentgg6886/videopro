@@ -101,7 +101,7 @@ export async function POST(req: NextRequest) {
   const shotImages: Record<number, string> = {}
   for (const shot of scriptResult.shots) {
     try {
-      const img = await generateShotImage(shot.descriptionEn || shot.description, shot.shotType, aspectRatio)
+      const img = await generateShotImage(shot.descriptionEn || shot.description, shot.shotType, aspectRatio, shot.duration)
       shotImages[shot.order] = `data:${img.mimeType};base64,${img.base64}`
     } catch (err) {
       console.error(`Shot ${shot.order} image generation failed:`, err)
