@@ -388,9 +388,9 @@ export async function generateShotVideo(
     throw new Error("Seedance 未返回任务 ID")
   }
 
-  // Poll until complete (max 5 minutes)
-  const maxWait = 300000
-  const pollInterval = 10000
+  // Poll until complete (max 10 minutes — 1080p 10s takes ~2min per shot)
+  const maxWait = 600000
+  const pollInterval = 15000
   let waited = 0
 
   while (waited < maxWait) {
