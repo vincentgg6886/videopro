@@ -449,8 +449,8 @@ export default function CharacterPage() {
       <WizardActions
         backHref="/projects/new/step/settings"
         backLabel="返回"
-        nextHref="/projects/new/step/branding"
-        nextLabel="下一步：品牌元素"
+        nextHref="/projects/new/step/confirm"
+        nextLabel="下一步：确认"
       />
 
       <AssetPickerModal

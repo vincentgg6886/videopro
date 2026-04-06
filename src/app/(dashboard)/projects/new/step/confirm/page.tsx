@@ -183,46 +183,6 @@ export default function ConfirmPage() {
           </CardContent>
         </Card>
 
-        {/* Brand Elements */}
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between pb-3">
-            <div className="flex items-center gap-2 text-sm font-semibold">
-              <Palette className="h-4 w-4 text-primary" />
-              品牌元素
-            </div>
-            <Link
-              href="/projects/new/step/branding"
-              className="text-sm text-primary hover:underline"
-            >
-              编辑
-            </Link>
-          </CardHeader>
-          <CardContent className="grid grid-cols-4 gap-4 pt-0">
-            <div>
-              <p className="text-xs text-muted-foreground">Logo</p>
-              <p className="mt-0.5 text-sm font-medium">{logoUploaded ? "已上传" : "未上传"}</p>
-            </div>
-            <div>
-              <p className="text-xs text-muted-foreground">颜色</p>
-              <div className="mt-1 flex gap-1">
-                <div className="h-5 w-5 rounded-full" style={{ backgroundColor: primaryColor }} />
-                <div className="h-5 w-5 rounded-full" style={{ backgroundColor: secondaryColor }} />
-              </div>
-            </div>
-            <div>
-              <p className="text-xs text-muted-foreground">标语</p>
-              <p className="mt-0.5 text-sm text-zinc-500 italic">
-                {slogan || "未提供"}
-              </p>
-            </div>
-            <div>
-              <p className="text-xs text-muted-foreground">促销</p>
-              <p className="mt-0.5 text-sm text-zinc-500 italic">
-                {promoText || "未提供"}
-              </p>
-            </div>
-          </CardContent>
-        </Card>
       </div>
 
       {/* Generation info */}
@@ -252,7 +212,7 @@ export default function ConfirmPage() {
       {/* Action bar */}
       <div className="sticky bottom-0 mt-8 flex items-center justify-between border-t border-border bg-background py-4">
         <Button variant="ghost" asChild>
-          <Link href="/projects/new/step/branding">← 返回</Link>
+          <Link href="/projects/new/step/character">← 返回</Link>
         </Button>
         <Button
           size="lg"

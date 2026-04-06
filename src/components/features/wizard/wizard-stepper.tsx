@@ -7,7 +7,6 @@ const STEPS = [
   { key: "product", label: "产品" },
   { key: "settings", label: "设置" },
   { key: "character", label: "人物" },
-  { key: "branding", label: "品牌" },
   { key: "confirm", label: "确认" },
 ]
 
