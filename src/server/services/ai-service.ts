@@ -333,7 +333,9 @@ export async function generateShotVideo(
 ): Promise<{ videoBase64: string }> {
   const genai = getGenAI()
 
-  const durationStr = String(Math.min(Math.max(Math.round(durationSeconds), 4), 8))
+  // Veo supports 4-8s per clip. For shorter shots, use 4s minimum.
+  // For longer shots (e.g., 10s), generate max 8s — the shot will need trimming in post.
+  const veoDuration = Math.min(Math.max(Math.round(durationSeconds), 4), 8)
 
   let operation = await genai.models.generateVideos({
     model: "veo-3.0-generate-001",
@@ -344,7 +346,7 @@ export async function generateShotVideo(
     },
     config: {
       aspectRatio: aspectRatio === "16:9" ? "16:9" : "9:16",
-      durationSeconds: Number(durationStr),
+      durationSeconds: veoDuration,
     },
   })
 

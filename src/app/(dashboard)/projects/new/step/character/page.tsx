@@ -182,7 +182,7 @@ export default function CharacterPage() {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          name: mode === "ai" ? (selectedCharData?.name || "AI 人物") : "自定义人物",
+          name: mode === "ai" ? (AI_CHARACTERS.find((c) => c.id === selectedChar)?.name || "AI 人物") : "自定义人物",
           type: "CHARACTER_IMAGE",
           data: data.base64,
           mimeType: data.mimeType,

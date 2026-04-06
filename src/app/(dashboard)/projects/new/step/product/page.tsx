@@ -304,10 +304,11 @@ export default function ProductUploadPage() {
 
               {/* Product Name */}
               <div className="flex items-center justify-between rounded-lg bg-zinc-900/50 px-4 py-3">
-                <div>
+                <div className="flex-1">
                   <p className="text-xs text-muted-foreground">产品名称</p>
                   <Input
-                    defaultValue={productName}
+                    value={productName}
+                    onChange={(e) => setProduct({ productName: e.target.value })}
                     className="mt-0.5 h-7 border-none bg-transparent p-0 text-sm font-medium shadow-none focus-visible:ring-0"
                   />
                 </div>
@@ -320,19 +321,31 @@ export default function ProductUploadPage() {
                   核心卖点
                 </p>
                 <div className="mt-2 flex flex-wrap gap-2">
-                  {sellingPoints.map((point) => (
+                  {sellingPoints.map((point, idx) => (
                     <Badge
                       key={point}
                       variant="secondary"
                       className="bg-primary/10 text-primary"
                     >
                       {point}
-                      <X className="ml-1 h-3 w-3 cursor-pointer" />
+                      <X
+                        className="ml-1 h-3 w-3 cursor-pointer"
+                        onClick={() => {
+                          const updated = sellingPoints.filter((_, i) => i !== idx)
+                          setProduct({ sellingPoints: updated })
+                        }}
+                      />
                     </Badge>
                   ))}
                   <Badge
                     variant="outline"
                     className="cursor-pointer border-dashed text-muted-foreground hover:text-foreground"
+                    onClick={() => {
+                      const newPoint = prompt("输入新的卖点")
+                      if (newPoint?.trim()) {
+                        setProduct({ sellingPoints: [...sellingPoints, newPoint.trim()] })
+                      }
+                    }}
                   >
                     + 添加卖点
                   </Badge>
