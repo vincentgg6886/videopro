@@ -64,24 +64,22 @@ export default function GenerationPage() {
       .catch(() => {})
   }, [projectId])
 
-  // Start generation via SSE
-  useEffect(() => {
-    if (generationStarted || startedRef.current) return
-    if (shots.length > 0) return // Already has data
+  function startGeneration() {
+    if (startedRef.current) return
+    startedRef.current = true
+    setGenerationStarted(true)
+    setError(null)
 
-    // Check if this is a new project needing generation
+    // Try to get refs from sessionStorage (passed from confirm page)
     const refsJson = typeof window !== "undefined"
       ? sessionStorage.getItem(`project-refs-${projectId}`)
       : null
 
-    if (!refsJson) return // No refs = not a new project, just viewing
-
-    startedRef.current = true
-    setGenerationStarted(true)
-    const refs = JSON.parse(refsJson)
-    sessionStorage.removeItem(`project-refs-${projectId}`)
-
-    const controller = new AbortController()
+    let refs = { productImages: [], characterRef: null }
+    if (refsJson) {
+      refs = JSON.parse(refsJson)
+      sessionStorage.removeItem(`project-refs-${projectId}`)
+    }
 
     fetch(`/api/projects/${projectId}/generate`, {
       method: "POST",
@@ -90,7 +88,6 @@ export default function GenerationPage() {
         productImages: refs.productImages,
         characterRef: refs.characterRef,
       }),
-      signal: controller.signal,
     }).then(async (res) => {
       if (!res.ok || !res.body) {
         setError("生成请求失败")
@@ -150,12 +147,36 @@ export default function GenerationPage() {
       }
     }).catch((err) => {
       if (err.name !== "AbortError") {
-        setError("连接断开，请刷新页面")
+        setError("连接断开，请刷新页面重试")
       }
     })
+  }
 
-    return () => controller.abort()
-  }, [projectId, generationStarted, shots.length])
+  // Auto-start generation for new projects (from confirm page redirect)
+  // or for GENERATING projects that don't have scripts yet
+  useEffect(() => {
+    if (generationStarted || startedRef.current) return
+    if (shots.length > 0) return // Already has data
+
+    // Check if sessionStorage has refs (from confirm page)
+    const hasRefs = typeof window !== "undefined" && sessionStorage.getItem(`project-refs-${projectId}`)
+    if (hasRefs) {
+      startGeneration()
+      return
+    }
+
+    // If project is in GENERATING state with no shots, also auto-start
+    // (e.g., page was refreshed during generation)
+    if (!isComplete && shots.length === 0 && generationStarted === false) {
+      // Wait a moment for project data to load
+      const timer = setTimeout(() => {
+        if (!startedRef.current && shots.length === 0) {
+          startGeneration()
+        }
+      }, 2000)
+      return () => clearTimeout(timer)
+    }
+  }, [projectId, generationStarted, shots.length, isComplete])
 
   // Calculate progress
   const totalSteps = shots.length > 0 ? 1 + shots.length + shots.length : 3
@@ -185,9 +206,36 @@ export default function GenerationPage() {
       </p>
 
       {error && (
-        <div className="mt-3 flex items-center gap-2 rounded-lg bg-red-500/10 px-4 py-2 text-sm text-red-400">
-          <AlertCircle className="h-4 w-4 shrink-0" />
-          {error}
+        <div className="mt-3 flex items-center justify-between rounded-lg bg-red-500/10 px-4 py-2">
+          <div className="flex items-center gap-2 text-sm text-red-400">
+            <AlertCircle className="h-4 w-4 shrink-0" />
+            {error}
+          </div>
+          <Button
+            size="sm"
+            variant="outline"
+            onClick={() => {
+              startedRef.current = false
+              setGenerationStarted(false)
+              setError(null)
+              startGeneration()
+            }}
+          >
+            重试
+          </Button>
+        </div>
+      )}
+
+      {/* Manual start button when generation hasn't started */}
+      {!generationStarted && !isComplete && shots.length === 0 && !error && (
+        <div className="mt-4 flex flex-col items-center rounded-xl border border-dashed border-zinc-700 p-8">
+          <p className="text-sm text-zinc-400">AI 生成尚未开始</p>
+          <Button
+            className="mt-3 bg-gradient-to-r from-indigo-500 to-violet-500"
+            onClick={() => startGeneration()}
+          >
+            开始生成
+          </Button>
         </div>
       )}
 
