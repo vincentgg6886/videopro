@@ -167,7 +167,11 @@ export async function POST(
             sendEvent("shotVideo", { shotId: shot.id, order: shot.order })
           } catch (err) {
             console.error(`Shot ${shot.order} video failed:`, err)
-            sendEvent("shotVideoError", { order: shot.order, error: "视频生成失败" })
+            await db.shot.update({
+              where: { id: shot.id },
+              data: { clipStatus: "failed" },
+            }).catch(() => {})
+            sendEvent("shotVideoError", { shotId: shot.id, order: shot.order, error: "视频生成失败" })
           }
         }
 

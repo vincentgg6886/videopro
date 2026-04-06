@@ -20,6 +20,7 @@ interface ShotData {
   transition: string
   imageData: string | null
   clipData: string | null
+  clipStatus?: string
 }
 
 interface StageInfo {
@@ -129,7 +130,13 @@ export default function GenerationPage() {
             } else if (event.event === "shotVideo") {
               setShots((prev) =>
                 prev.map((s) =>
-                  s.id === event.shotId ? { ...s, clipData: "generated" } : s
+                  s.id === event.shotId ? { ...s, clipData: "generated", clipStatus: "done" } : s
+                )
+              )
+            } else if (event.event === "shotVideoError") {
+              setShots((prev) =>
+                prev.map((s) =>
+                  s.id === event.shotId ? { ...s, clipStatus: "failed" } : s
                 )
               )
             } else if (event.event === "complete") {
@@ -235,48 +242,83 @@ export default function GenerationPage() {
         />
       </div>
 
-      {/* Shots grid */}
+      {/* Shots list */}
       {shots.length > 0 && (
-        <div className="mt-6">
-          <h3 className="mb-3 text-sm font-semibold">
-            分镜头 — {shots.length} 个镜头
+        <div className="mt-6 space-y-4">
+          <h3 className="text-sm font-semibold">
+            分镜头 — {shots.length} 个镜头 · 共 {shots.reduce((s, sh) => s + sh.duration, 0)} 秒
           </h3>
-          <div className="grid grid-cols-5 gap-3">
-            {shots.map((shot) => (
-              <Card key={shot.id} className="overflow-hidden">
-                <div className="aspect-video bg-zinc-900">
-                  {shot.imageData ? (
-                    <img src={shot.imageData} alt={`镜头 ${shot.order}`} className="h-full w-full object-cover" />
-                  ) : (
-                    <div className="flex h-full items-center justify-center">
-                      <Loader2 className="h-5 w-5 animate-spin text-zinc-600" />
-                    </div>
-                  )}
-                </div>
-                <CardContent className="p-2">
-                  <div className="flex items-center justify-between">
-                    <Badge variant="secondary" className="bg-primary/10 text-[10px] text-primary">
-                      镜头 {shot.order}
-                    </Badge>
-                    <span className="text-[10px] text-zinc-500">{shot.duration}s</span>
+          {shots.map((shot) => (
+            <Card key={shot.id} className="overflow-hidden">
+              <CardContent className="p-0">
+                <div className="flex gap-0">
+                  {/* Left: storyboard image */}
+                  <div className="w-1/2 shrink-0 bg-zinc-900">
+                    {shot.imageData ? (
+                      <img
+                        src={shot.imageData}
+                        alt={`镜头 ${shot.order} 分镜图`}
+                        className="aspect-video w-full object-cover"
+                      />
+                    ) : (
+                      <div className="flex aspect-video items-center justify-center">
+                        <Loader2 className="h-5 w-5 animate-spin text-zinc-600" />
+                      </div>
+                    )}
                   </div>
-                  <p className="mt-1 line-clamp-2 text-[10px] text-zinc-400">
-                    {shot.description}
-                  </p>
-                  {shot.voiceover && (
-                    <p className="mt-0.5 line-clamp-1 text-[10px] italic text-zinc-500">
-                      {shot.voiceover}
+                  {/* Right: info + video status */}
+                  <div className="flex flex-1 flex-col p-4">
+                    <div className="flex items-center gap-2">
+                      <Badge variant="secondary" className="bg-primary/10 text-xs text-primary">
+                        镜头 {shot.order}
+                      </Badge>
+                      <Badge variant="secondary" className="bg-zinc-800 text-xs text-zinc-400">
+                        {shot.shotType}
+                      </Badge>
+                      <span className="text-xs text-zinc-500">{shot.duration}s</span>
+                      <Badge variant="secondary" className="bg-zinc-800 text-xs text-zinc-500">
+                        {shot.transition}
+                      </Badge>
+                    </div>
+                    <p className="mt-2 text-xs leading-relaxed text-zinc-300">
+                      {shot.description}
                     </p>
-                  )}
-                  {shot.clipData && (
-                    <Badge variant="secondary" className="mt-1 bg-emerald-500/10 text-[9px] text-emerald-500">
-                      视频已生成
-                    </Badge>
-                  )}
-                </CardContent>
-              </Card>
-            ))}
-          </div>
+                    {shot.voiceover && (
+                      <p className="mt-1 text-xs italic text-zinc-500">
+                        配音：{shot.voiceover}
+                      </p>
+                    )}
+                    <div className="mt-auto pt-2">
+                      {shot.clipData ? (
+                        <Badge className="bg-emerald-500/10 text-xs text-emerald-500">
+                          <Check className="mr-1 h-3 w-3" />
+                          视频已生成
+                        </Badge>
+                      ) : shot.clipStatus === "failed" ? (
+                        <Badge className="bg-red-500/10 text-xs text-red-400">
+                          <AlertCircle className="mr-1 h-3 w-3" />
+                          视频生成失败
+                        </Badge>
+                      ) : shot.imageData && !isComplete ? (
+                        <Badge className="bg-amber-500/10 text-xs text-amber-400">
+                          <Loader2 className="mr-1 h-3 w-3 animate-spin" />
+                          等待视频生成
+                        </Badge>
+                      ) : shot.imageData ? (
+                        <Badge className="bg-zinc-700 text-xs text-zinc-400">
+                          仅分镜图
+                        </Badge>
+                      ) : (
+                        <Badge className="bg-zinc-800 text-xs text-zinc-500">
+                          等待中
+                        </Badge>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          ))}
         </div>
       )}
 
