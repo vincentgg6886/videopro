@@ -1,7 +1,7 @@
 "use client"
 
 import { useState } from "react"
-import { RefreshCw, User, ImageOff, Loader2 } from "lucide-react"
+import { RefreshCw, User, ImageOff, Loader2, FolderOpen } from "lucide-react"
 import { Card, CardContent } from "@/components/ui/card"
 import { Textarea } from "@/components/ui/textarea"
 import { Badge } from "@/components/ui/badge"
@@ -10,6 +10,7 @@ import { WizardStepper } from "@/components/features/wizard/wizard-stepper"
 import { WizardActions } from "@/components/features/wizard/wizard-actions"
 import { cn } from "@/lib/utils"
 import { useWizardStore } from "@/stores/wizard-store"
+import { AssetPickerModal } from "@/components/features/wizard/asset-picker-modal"
 
 const AI_CHARACTERS = [
   {
@@ -72,6 +73,7 @@ export default function CharacterPage() {
   const [generatingIdx, setGeneratingIdx] = useState<number | null>(null)
   const [generatingAll, setGeneratingAll] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [showAssetPicker, setShowAssetPicker] = useState(false)
 
   function updateMode(value: "ai" | "custom") {
     setMode(value)
@@ -175,6 +177,17 @@ export default function CharacterPage() {
         characterRefBase64: data.base64,
         characterRefMimeType: data.mimeType,
       })
+      // Auto-save character to asset library
+      fetch("/api/assets", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name: mode === "ai" ? (selectedCharData?.name || "AI 人物") : "自定义人物",
+          type: "CHARACTER_IMAGE",
+          data: data.base64,
+          mimeType: data.mimeType,
+        }),
+      }).catch(() => {})
       setPreviews((prev) => {
         const next = [...prev]
         next[0] = frontImage
@@ -223,6 +236,20 @@ export default function CharacterPage() {
     setGeneratingAll(false)
   }
 
+  function handleCharacterAssetSelected(assets: Array<{ id: string; data: string; mimeType: string }>) {
+    if (assets.length > 0) {
+      const asset = assets[0]
+      store.setCharacter({
+        characterRefBase64: asset.data,
+        characterRefMimeType: asset.mimeType,
+      })
+      setPreviews([
+        { base64: asset.data, mimeType: asset.mimeType },
+        null, null, null,
+      ])
+    }
+  }
+
   const selectedCharData = AI_CHARACTERS.find((c) => c.id === selectedChar)
   const showPreview = (mode === "ai" && selectedChar) || (mode === "custom" && store.characterDesc)
 
@@ -260,6 +287,11 @@ export default function CharacterPage() {
           自定义描述
         </button>
       </div>
+
+      <Button variant="outline" size="sm" className="mt-3" onClick={() => setShowAssetPicker(true)}>
+        <FolderOpen className="mr-1.5 h-4 w-4" />
+        从素材库选择人物
+      </Button>
 
       {/* AI Recommend */}
       {mode === "ai" && (
@@ -419,6 +451,15 @@ export default function CharacterPage() {
         backLabel="返回"
         nextHref="/projects/new/step/branding"
         nextLabel="下一步：品牌元素"
+      />
+
+      <AssetPickerModal
+        open={showAssetPicker}
+        onClose={() => setShowAssetPicker(false)}
+        assetType="CHARACTER_IMAGE"
+        onSelect={handleCharacterAssetSelected}
+        multiple={false}
+        title="选择人物素材"
       />
     </div>
   )

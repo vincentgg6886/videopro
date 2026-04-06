@@ -8,6 +8,7 @@ import {
   Pencil,
   Loader2,
   AlertCircle,
+  FolderOpen,
 } from "lucide-react"
 import { Card, CardContent } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
@@ -16,6 +17,14 @@ import { Button } from "@/components/ui/button"
 import { WizardStepper } from "@/components/features/wizard/wizard-stepper"
 import { WizardActions } from "@/components/features/wizard/wizard-actions"
 import { useWizardStore } from "@/stores/wizard-store"
+import { AssetPickerModal } from "@/components/features/wizard/asset-picker-modal"
+
+function base64ToBlob(base64: string, mimeType: string): Blob {
+  const bytes = atob(base64)
+  const arr = new Uint8Array(bytes.length)
+  for (let i = 0; i < bytes.length; i++) arr[i] = bytes.charCodeAt(i)
+  return new Blob([arr], { type: mimeType })
+}
 
 interface UploadedImage {
   id: string
@@ -28,9 +37,33 @@ export default function ProductUploadPage() {
   const [images, setImages] = useState<UploadedImage[]>([])
   const [analyzing, setAnalyzing] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [showAssetPicker, setShowAssetPicker] = useState(false)
   const fileInputRef = useRef<HTMLInputElement>(null)
 
   const { analyzed, productCategory, productName, sellingPoints, targetAudience, setProduct } = useWizardStore()
+
+  async function saveToAssetLibrary(base64: string, mimeType: string, name: string) {
+    try {
+      await fetch("/api/assets", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name, type: "PRODUCT_IMAGE", data: base64, mimeType }),
+      })
+    } catch { /* silent */ }
+  }
+
+  function handleAssetsSelected(assets: Array<{ id: string; data: string; mimeType: string; name: string }>) {
+    const newB64 = assets.map(a => ({ base64: a.data, mimeType: a.mimeType }))
+    const currentImages = useWizardStore.getState().productImages
+    setProduct({ productImages: [...currentImages, ...newB64] })
+    // Also add to local preview
+    for (const asset of assets) {
+      // Create a blob URL from base64 for preview
+      const blob = base64ToBlob(asset.data, asset.mimeType)
+      const url = URL.createObjectURL(blob)
+      setImages(prev => [...prev, { id: String(Date.now() + Math.random()), name: asset.name, previewUrl: url, file: new File([blob], asset.name) }])
+    }
+  }
 
   function openFilePicker() {
     fileInputRef.current?.click()
@@ -91,6 +124,7 @@ export default function ProductUploadPage() {
             r.readAsDataURL(img.file)
           })
           productImagesB64.push(b64)
+          saveToAssetLibrary(b64.base64, b64.mimeType, img.name)
         }
 
         setProduct({
@@ -142,6 +176,13 @@ export default function ProductUploadPage() {
         className="hidden"
         onChange={handleFilesSelected}
       />
+
+      <div className="mt-4 flex gap-2">
+        <Button variant="outline" size="sm" onClick={() => setShowAssetPicker(true)}>
+          <FolderOpen className="mr-1.5 h-4 w-4" />
+          从素材库选择
+        </Button>
+      </div>
 
       {/* Upload area */}
       <div
@@ -319,6 +360,15 @@ export default function ProductUploadPage() {
         nextHref="/projects/new/step/settings"
         nextLabel="下一步：广告设置"
         nextDisabled={!analyzed}
+      />
+
+      <AssetPickerModal
+        open={showAssetPicker}
+        onClose={() => setShowAssetPicker(false)}
+        assetType="PRODUCT_IMAGE"
+        onSelect={handleAssetsSelected}
+        multiple={true}
+        title="选择产品素材"
       />
     </div>
   )
